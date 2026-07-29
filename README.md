@@ -67,6 +67,10 @@ trash bin。取物停靠误差为 `0.000068 m`，投放停靠误差为
 [`docs/mobile_transport_latch_retry.mp4`](docs/mobile_transport_latch_retry.mp4)，
 汇总数据见
 [`results/mobile_batch_3_latch_summary.json`](results/mobile_batch_3_latch_summary.json)。
+自动生成的中英双语摘要见
+[`docs/evaluation_report_bilingual.md`](docs/evaluation_report_bilingual.md)，
+归一化对照数据见
+[`results/evaluation_comparison.json`](results/evaluation_comparison.json)。
 
 ## 第一阶段范围
 
@@ -128,6 +132,16 @@ cd /persistent/projects/radeon-home
   --seeds 20260729 20260730 20260731 \
   --grasp-latch \
   --output-dir outputs/mobile-batch
+```
+
+生成中英双语评测报告：
+
+```bash
+python -m radeon_home.evaluation_report \
+  --physical results/mobile_batch_3_summary.json \
+  --latch results/mobile_batch_3_latch_summary.json \
+  --output-json results/evaluation_comparison.json \
+  --output-markdown docs/evaluation_report_bilingual.md
 ```
 
 运行测试：

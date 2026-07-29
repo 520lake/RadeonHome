@@ -1,0 +1,89 @@
+{
+  "physical_contact": {
+    "trial_count": 3,
+    "success_rate": 0.3333333333333333,
+    "trials": [
+      {
+        "seed": 20260729,
+        "object_id": "trash",
+        "source_zone": "bedside_table",
+        "target_zone": "trash_bin",
+        "grasp_success": false,
+        "place_success": false,
+        "transport_success": false,
+        "retry_count": 1,
+        "failure_stage": "grasp",
+        "terminated_reason": null
+      },
+      {
+        "seed": 20260730,
+        "object_id": "medicine",
+        "source_zone": "coffee_table",
+        "target_zone": "bedside_table",
+        "grasp_success": true,
+        "place_success": true,
+        "transport_success": true,
+        "retry_count": 1,
+        "failure_stage": null,
+        "terminated_reason": null
+      },
+      {
+        "seed": 20260731,
+        "object_id": "keys",
+        "source_zone": "coffee_table",
+        "target_zone": "door_tray",
+        "grasp_success": false,
+        "place_success": false,
+        "transport_success": false,
+        "retry_count": 1,
+        "failure_stage": "grasp",
+        "terminated_reason": null
+      }
+    ]
+  },
+  "verified_latch": {
+    "trial_count": 3,
+    "success_rate": 1.0,
+    "mean_place_xy_error_m": 0.13720777942113496,
+    "trials": [
+      {
+        "seed": 20260729,
+        "object_id": "trash",
+        "source_zone": "bedside_table",
+        "target_zone": "trash_bin",
+        "grasp_success": true,
+        "place_success": true,
+        "transport_success": true,
+        "retry_count": 0,
+        "failure_stage": null,
+        "terminated_reason": null
+      },
+      {
+        "seed": 20260730,
+        "object_id": "medicine",
+        "source_zone": "coffee_table",
+        "target_zone": "bedside_table",
+        "grasp_success": true,
+        "place_success": true,
+        "transport_success": true,
+        "retry_count": 0,
+        "failure_stage": null,
+        "terminated_reason": null
+      },
+      {
+        "seed": 20260731,
+        "object_id": "keys",
+        "source_zone": "coffee_table",
+        "target_zone": "door_tray",
+        "grasp_success": true,
+        "place_success": true,
+        "transport_success": true,
+        "retry_count": 1,
+        "failure_stage": null,
+        "terminated_reason": null
+      }
+    ]
+  },
+  "success_rate_gain_percentage_points": 66.66666666666667,
+  "disclosure": "verified_latch is a task-level simulation constraint and must not be reported as a pure physical-contact grasp success rate"
+}
