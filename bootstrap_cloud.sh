@@ -30,6 +30,13 @@ if ! "${PYTHON_BIN}" -c "import genesis" >/dev/null 2>&1; then
   "${PYTHON_BIN}" -m pip install -e "${REFERENCE_DIR}"
 fi
 
+# Some Radeon Cloud images bundle scikit-image 0.22 with NumPy 2.x. Importing
+# Genesis then fails with "numpy.dtype size changed"; upgrade only when detected.
+if ! "${PYTHON_BIN}" -c "import skimage" >/dev/null 2>&1; then
+  echo "Repairing the scikit-image / NumPy binary compatibility..."
+  "${PYTHON_BIN}" -m pip install --upgrade "scikit-image>=0.25"
+fi
+
 "${PYTHON_BIN}" -m pip install -e "${PROJECT_DIR}"
 
 cd "${PROJECT_DIR}"
@@ -47,4 +54,3 @@ if torch.cuda.is_available():
 PY
 
 echo "RadeonHome cloud environment is ready."
-

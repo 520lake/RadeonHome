@@ -10,3 +10,4 @@ cloud-backups/
 results/*
 !results/.gitkeep
 !results/cloud_smoke_test.json
+!results/scene_smoke_metadata.json

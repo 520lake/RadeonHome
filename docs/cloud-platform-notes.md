@@ -14,3 +14,6 @@ The project directory survives instance replacement, while `/opt/venv`,
 `/workspace`, running processes, SSH configuration, and packages installed into
 the image do not. Run `bootstrap_cloud.sh` after creating a replacement instance.
 
+The 2026-07-29 base image contained `scikit-image 0.22` alongside NumPy 2.1,
+which caused a binary ABI error while Genesis created a scene. The bootstrap
+script detects this import failure and upgrades `scikit-image`.
