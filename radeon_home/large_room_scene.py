@@ -23,9 +23,10 @@ from .spatial_tasks import (
 ARM_POSE = np.array([0.0, -0.3, 0.0, -2.0, 0.0, 1.7, 0.79])
 
 
-def _add_box(scene, *, size, pos, color, fixed=True):
+def _add_box(scene, *, size, pos, color, fixed=True, friction=1.0):
     return scene.add_entity(
         morph=gs.morphs.Box(size=size, pos=pos, fixed=fixed),
+        material=gs.materials.Rigid(rho=300.0, friction=friction),
         surface=gs.surfaces.Default(color=color),
     )
 
@@ -116,6 +117,7 @@ def _build_large_room(
                 pos=(x, object_y, pos[2] + size[2] / 2 + 0.045),
                 color=(0.94, 0.36, 0.12, 1.0),
                 fixed=False,
+                friction=2.5,
             )
 
     mobile_urdf = _prepare_mobile_urdf(generated_asset_dir)

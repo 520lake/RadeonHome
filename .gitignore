@@ -16,3 +16,5 @@ results/*
 !results/large_room_result.json
 !results/mobile_grasp_result.json
 !results/mobile_transport_result.json
+!results/mobile_batch_3_summary.json
+!results/mobile_batch_3_latch_summary.json

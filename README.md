@@ -44,6 +44,30 @@ trash bin。取物停靠误差为 `0.000068 m`，投放停靠误差为
 [`docs/mobile_transport.mp4`](docs/mobile_transport.mp4)，测量与每阶段 TCP
 误差见 [`results/mobile_transport_result.json`](results/mobile_transport_result.json)。
 
+### 3 个随机任务批量基线
+
+首轮 AMD GPU 端到端批量评测覆盖 trash、medicine 和 keys 三种语义任务。
+三个任务均正常执行，但只有 medicine 完成运输，真实成功率为 `1/3`
+（`33.3%`）；三个任务都触发了抓取重试。平均取物与投放停靠误差分别仅为
+`0.000071 m` 和 `0.000005 m`，说明当前瓶颈是接触抓取而不是导航。
+完整失败数据保存在
+[`results/mobile_batch_3_summary.json`](results/mobile_batch_3_summary.json)。
+
+### 物理接触与任务级约束对照
+
+为避免把旧版移动 Panda URDF 的随机 IK/接触不稳定混入导航与任务规划评测，
+项目提供两个明确区分的抓取模式：
+
+- `physical_contact`：完全依赖夹爪接触，3 个任务成功率为 `33.3%`；
+- `verified_latch`：仅在夹爪闭合位姿与物体距离验证通过后启用仿真抓取约束，
+  用于隔离评测导航、恢复、携带和放置，3 个任务成功率为 `100%`。
+
+后者不是纯物理抓取成功率。三个约束模式任务的平均投放误差为 `0.137 m`，
+其中 keys 任务触发一次重试后成功。视频见
+[`docs/mobile_transport_latch_retry.mp4`](docs/mobile_transport_latch_retry.mp4)，
+汇总数据见
+[`results/mobile_batch_3_latch_summary.json`](results/mobile_batch_3_latch_summary.json)。
+
 ## 第一阶段范围
 
 首个场景包含垃圾、钥匙、药盒、水杯、托盘与垃圾桶，支持：
@@ -97,6 +121,15 @@ cd /persistent/projects/radeon-home
   --output-dir outputs/scene-smoke
 ```
 
+运行任务级约束模式批量对照：
+
+```bash
+/opt/venv/bin/python -m radeon_home.batch_evaluation \
+  --seeds 20260729 20260730 20260731 \
+  --grasp-latch \
+  --output-dir outputs/mobile-batch
+```
+
 运行测试：
 
 ```bash
@@ -124,6 +157,7 @@ python -m pytest
 - [x] 6×6 米 Genesis 双阶段路线执行
 - [x] 移动 Franka 逆运动学抓取与抬升检测
 - [x] Franka 多步骤执行闭环
+- [x] 3 个随机任务端到端基线评测
 - [ ] AMD GPU 批量 Policy 评分
 - [ ] 失败驱动数据飞轮
 - [ ] 100+ 随机场景评测
