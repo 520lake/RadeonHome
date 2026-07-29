@@ -1,0 +1,16 @@
+{
+  "date": "2026-07-29",
+  "platform": "AMD Radeon Cloud",
+  "gpu_architecture": "gfx1100",
+  "vram_bytes": 51522830336,
+  "python": "3.12.3",
+  "pytorch": "2.9.1+gitff65f5b",
+  "hip": "7.2.53211-e1a6bc5663",
+  "genesis": "1.2.3",
+  "tests_passed": 7,
+  "tests_failed": 0,
+  "task_steps": 3,
+  "grasp_candidates": 54,
+  "notes": "Planner, baseline grasp Policy, and recovery decisions verified on the AMD cloud runtime. No physics experiment has been run yet."
+}
+

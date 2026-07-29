@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+outputs/
+datasets/
+checkpoints/
+cloud-backups/
+results/*
+!results/.gitkeep
+!results/cloud_smoke_test.json
