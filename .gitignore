@@ -11,3 +11,8 @@ results/*
 !results/.gitkeep
 !results/cloud_smoke_test.json
 !results/scene_smoke_metadata.json
+!results/navigation_result.json
+!results/spatial_planning.json
+!results/large_room_result.json
+!results/mobile_grasp_result.json
+!results/mobile_transport_result.json

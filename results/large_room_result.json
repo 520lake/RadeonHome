@@ -1,0 +1,40 @@
+{
+  "backend": "gpu",
+  "task": {
+    "seed": 20260729,
+    "object_id": "trash",
+    "source_zone": "bedside_table",
+    "target_zone": "trash_bin",
+    "start_xy": [
+      0.5,
+      2.25
+    ]
+  },
+  "planned_distance_m": 5.871320343559642,
+  "trajectory_samples": 525,
+  "phase_measurements": {
+    "pickup": {
+      "target_xy": [
+        2.0,
+        1.75
+      ],
+      "measured_xy": [
+        2.0000009536743164,
+        1.7500004768371582
+      ],
+      "error_m": 1.066240299940009e-06
+    },
+    "delivery": {
+      "target_xy": [
+        2.0,
+        -2.0
+      ],
+      "measured_xy": [
+        1.9999994039535522,
+        -1.9999985694885254
+      ],
+      "error_m": 1.5497207641601562e-06
+    }
+  },
+  "success": true
+}
