@@ -1,0 +1,697 @@
+[38;5;159m[Genesis] [07:38:00] [INFO] [38;5;121m╭───────────────────────────────────────────────╮[0m[38;5;159m[0m
+[38;5;159m[Genesis] [07:38:00] [INFO] [38;5;121m│┈┉┈┉┈┉┈┉┈┉┈┉┈┉┈┉┈┉┈[0m[38;5;159m [38;5;121m[1m[3mGenesis[0m[38;5;159m [38;5;121m┈┉┈┉┈┉┈┉┈┉┈┉┈┉┈┉┈┉┈│[0m[38;5;159m[0m
+[38;5;159m[Genesis] [07:38:00] [INFO] [38;5;121m╰───────────────────────────────────────────────╯[0m[38;5;159m[0m
+[38;5;159m[Genesis] [07:38:01] [INFO] Running on [38;5;121m[4m[AMD Radeon Graphics][0m[38;5;159m with backend [38;5;121m[4mgs.amdgpu[0m[38;5;159m. Device memory: [38;5;121m[4m47.98[0m[38;5;159m GB.[0m
+[38;5;159m[Genesis] [07:38:01] [INFO] 🚀 Genesis initialized. 🔖 version: [38;5;121m[4m1.3.0[0m[38;5;159m, 🎨 theme: [38;5;121m[4mdark[0m[38;5;159m, 🌱 seed: [38;5;121m[4m20260738[0m[38;5;159m, 🐛 debug: [38;5;121m[4mFalse[0m[38;5;159m, 📏 precision: [38;5;121m[4m32[0m[38;5;159m, 🔥 performance: [38;5;121m[4mFalse[0m[38;5;159m, 💬 verbose: [38;5;121m[4mINFO[0m[38;5;159m[0m
+[38;5;159m[Genesis] [07:38:03] [INFO] Scene [38;5;121m[3m<2cdede7>[0m[38;5;159m created.[0m
+[38;5;159m[Genesis] [07:38:03] [INFO] Adding [38;5;121m<gs.engine.entities.RigidEntity>[0m[38;5;159m. idx: [38;5;121m0[0m[38;5;159m, uid: [38;5;121m[3m<f8273d2>[0m[38;5;159m, morph: [38;5;121m<gs.morphs.Plane>[0m[38;5;159m, material: [38;5;121m<gs.materials.Rigid>[0m[38;5;159m.[0m
+[38;5;159m[Genesis] [07:38:03] [INFO] Adding [38;5;121m<gs.engine.entities.RigidEntity>[0m[38;5;159m. idx: [38;5;121m1[0m[38;5;159m, uid: [38;5;121m[3m<fd9cd4e>[0m[38;5;159m, morph: [38;5;121m<gs.morphs.Box>[0m[38;5;159m, material: [38;5;121m<gs.materials.Rigid>[0m[38;5;159m.[0m
+[38;5;159m[Genesis] [07:38:03] [INFO] Adding [38;5;121m<gs.engine.entities.RigidEntity>[0m[38;5;159m. idx: [38;5;121m2[0m[38;5;159m, uid: [38;5;121m[3m<3d163bd>[0m[38;5;159m, morph: [38;5;121m<gs.morphs.Box>[0m[38;5;159m, material: [38;5;121m<gs.materials.Rigid>[0m[38;5;159m.[0m
+[38;5;159m[Genesis] [07:38:03] [INFO] Adding [38;5;121m<gs.engine.entities.RigidEntity>[0m[38;5;159m. idx: [38;5;121m3[0m[38;5;159m, uid: [38;5;121m[3m<f47a82c>[0m[38;5;159m, morph: [38;5;121m<gs.morphs.Box>[0m[38;5;159m, material: [38;5;121m<gs.materials.Rigid>[0m[38;5;159m.[0m
+[38;5;159m[Genesis] [07:38:03] [INFO] Adding [38;5;121m<gs.engine.entities.RigidEntity>[0m[38;5;159m. idx: [38;5;121m4[0m[38;5;159m, uid: [38;5;121m[3m<5406fa4>[0m[38;5;159m, morph: [38;5;121m<gs.morphs.Box>[0m[38;5;159m, material: [38;5;121m<gs.materials.Rigid>[0m[38;5;159m.[0m
+[38;5;159m[Genesis] [07:38:03] [INFO] Adding [38;5;121m<gs.engine.entities.RigidEntity>[0m[38;5;159m. idx: [38;5;121m5[0m[38;5;159m, uid: [38;5;121m[3m<b6412be>[0m[38;5;159m, morph: [38;5;121m<gs.morphs.Box>[0m[38;5;159m, material: [38;5;121m<gs.materials.Rigid>[0m[38;5;159m.[0m
+[38;5;159m[Genesis] [07:38:03] [INFO] Adding [38;5;121m<gs.engine.entities.RigidEntity>[0m[38;5;159m. idx: [38;5;121m6[0m[38;5;159m, uid: [38;5;121m[3m<e437afc>[0m[38;5;159m, morph: [38;5;121m<gs.morphs.Box>[0m[38;5;159m, material: [38;5;121m<gs.materials.Rigid>[0m[38;5;159m.[0m
+[38;5;159m[Genesis] [07:38:03] [INFO] Adding [38;5;121m<gs.engine.entities.RigidEntity>[0m[38;5;159m. idx: [38;5;121m7[0m[38;5;159m, uid: [38;5;121m[3m<245a7f3>[0m[38;5;159m, morph: [38;5;121m<gs.morphs.Box>[0m[38;5;159m, material: [38;5;121m<gs.materials.Rigid>[0m[38;5;159m.[0m
+[38;5;159m[Genesis] [07:38:03] [INFO] Adding [38;5;121m<gs.engine.entities.RigidEntity>[0m[38;5;159m. idx: [38;5;121m8[0m[38;5;159m, uid: [38;5;121m[3m<b2fff4b>[0m[38;5;159m, morph: [38;5;121m<gs.morphs.Box>[0m[38;5;159m, material: [38;5;121m<gs.materials.Rigid>[0m[38;5;159m.[0m
+[38;5;159m[Genesis] [07:38:03] [INFO] Adding [38;5;121m<gs.engine.entities.RigidEntity>[0m[38;5;159m. idx: [38;5;121m9[0m[38;5;159m, uid: [38;5;121m[3m<2ed93be>[0m[38;5;159m, morph: [38;5;121m<gs.morphs.Box>[0m[38;5;159m, material: [38;5;121m<gs.materials.Rigid>[0m[38;5;159m.[0m
+[38;5;159m[Genesis] [07:38:03] [INFO] Adding [38;5;121m<gs.engine.entities.RigidEntity>[0m[38;5;159m. idx: [38;5;121m10[0m[38;5;159m, uid: [38;5;121m[3m<5fbaf4f>[0m[38;5;159m, morph: [38;5;121m<gs.morphs.Box>[0m[38;5;159m, material: [38;5;121m<gs.materials.Rigid>[0m[38;5;159m.[0m
+[38;5;159m[Genesis] [07:38:03] [INFO] Adding [38;5;121m<gs.engine.entities.RigidEntity>[0m[38;5;159m. idx: [38;5;121m11[0m[38;5;159m, uid: [38;5;121m[3m<f772812>[0m[38;5;159m, morph: [38;5;121m<gs.morphs.Mesh(file='/persistent/projects/reference-franka/assets/ycb/024_bowl/textured.obj')>[0m[38;5;159m, material: [38;5;121m<gs.materials.Rigid>[0m[38;5;159m.[0m
+[38;5;159m[Genesis] [07:38:03] [INFO] Convex hull is not accurate enough for collision detection (21.454). Falling back to more expensive convex decomposition (see FileMorph options).[0m
+[38;5;159m[Genesis] [07:38:04] [INFO] Adding [38;5;121m<gs.engine.entities.RigidEntity>[0m[38;5;159m. idx: [38;5;121m12[0m[38;5;159m, uid: [38;5;121m[3m<fbd4e44>[0m[38;5;159m, morph: [38;5;121m<gs.morphs.MJCF(file='/persistent/projects/radeon-home/outputs/mobile-mjcf-batch-10/seed-20260738/generated_assets/panda_planar_official_gripper.xml')>[0m[38;5;159m, material: [38;5;121m<gs.materials.Rigid>[0m[38;5;159m.[0m
+[38;5;226m[Genesis] [07:38:04] [WARNING] (MJCF) Approximating tendon by joint actuator for `finger_joint1`[0m
+[38;5;226m[Genesis] [07:38:04] [WARNING] (MJCF) Approximating tendon by joint actuator for `finger_joint2`[0m
+[38;5;226m[Genesis] [07:38:04] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [07:38:04] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [07:38:04] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [07:38:04] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [07:38:04] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [07:38:04] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [07:38:04] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [07:38:04] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [07:38:04] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [07:38:04] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;226m[Genesis] [07:38:04] [WARNING] Mesh is not watertight. Falling back to convex hull for estimating inertial properties.[0m
+[38;5;159m[Genesis] [07:38:04] [INFO] Building scene [38;5;121m[3m<2cdede7>[0m[38;5;159m...[0m
+[38;5;226m[Genesis] [07:38:05] [WARNING] Link 'link0' has dubious mass 0.630 compared to the estimate from geometry 79.694.[0m
+[38;5;226m[Genesis] [07:38:06] [WARNING] Neutral robot position (qpos0) exceeds joint limits.[0m
+[38;5;226m[Genesis] [07:38:07] [WARNING] Constraint solver time constant should be greater than 2*substep_dt. timeconst is changed from `0.005` to `0.01`). Decrease simulation timestep or increase timeconst to avoid altering the original value.[0m
+[38;5;226m[Genesis] [07:38:11] [WARNING] Filtered out geometry pairs causing self-collision for the neutral configuration (qpos0): (37, 42), (38, 42), (45, 52), (46, 51), (47, 54), (48, 53). Consider tuning Morph option 'decompose_robot_error_threshold' or specify dedicated collision meshes. This behavior can be disabled by setting Morph option 'enable_neutral_collision=True'.[0m
+[38;5;159m[Genesis] [07:38:14] [INFO] Compiling simulation kernels...[0m
+/opt/venv/lib/python3.12/site-packages/quadrants/lang/ast/ast_transformers/function_def_transformer.py:715: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+  return index == 0 and isinstance(stmt, ast.Expr) and isinstance(stmt.value, (ast.Constant, ast.Str))
+[38;5;159m[Genesis] [07:39:52] [INFO] Building visualizer...[0m
+[38;5;226m[Genesis] [07:39:54] [WARNING] This property is deprecated and will be removed in future release. Please use 'dofs_idx_local' instead.[0m
+[38;5;226m[Genesis] [07:39:54] [WARNING] This property is deprecated and will be removed in future release. Please use 'dofs_idx_local' instead.[0m
+[38;5;226m[Genesis] [07:39:54] [WARNING] This property is deprecated and will be removed in future release. Please use 'dofs_idx_local' instead.[0m
+[38;5;226m[Genesis] [07:39:54] [WARNING] This property is deprecated and will be removed in future release. Please use 'dofs_idx_local' instead.[0m
+[38;5;226m[Genesis] [07:39:54] [WARNING] This property is deprecated and will be removed in future release. Please use 'dofs_idx_local' instead.[0m
+[38;5;226m[Genesis] [07:39:54] [WARNING] This property is deprecated and will be removed in future release. Please use 'dofs_idx_local' instead.[0m
+[38;5;226m[Genesis] [07:39:54] [WARNING] This property is deprecated and will be removed in future release. Please use 'dofs_idx_local' instead.[0m
+[38;5;226m[Genesis] [07:39:54] [WARNING] This property is deprecated and will be removed in future release. Please use 'dofs_idx_local' instead.[0m
+[38;5;226m[Genesis] [07:39:54] [WARNING] This property is deprecated and will be removed in future release. Please use 'dofs_idx_local' instead.[0m
+[38;5;226m[Genesis] [07:39:54] [WARNING] This property is deprecated and will be removed in future release. Please use 'dofs_idx_local' instead.[0m
+[38;5;226m[Genesis] [07:39:54] [WARNING] This property is deprecated and will be removed in future release. Please use 'dofs_idx_local' instead.[0m
+[38;5;226m[Genesis] [07:39:54] [WARNING] This property is deprecated and will be removed in future release. Please use 'dofs_idx_local' instead.[0m
+{
+  "backend": "gpu",
+  "seed": 20260738,
+  "pipeline": "single_scene_planar_mjcf_physical_contact",
+  "task": {
+    "semantic_object_id": "medicine",
+    "physical_object": "parcel_box",
+    "source_zone": "bedside_table",
+    "target_zone": "coffee_table",
+    "start_xy": [
+      -2.5,
+      1.0
+    ],
+    "planned_distance_m": 6.810660171779821
+  },
+  "coordinate_transforms": {
+    "pickup_T_room_from_mjcf": [
+      [
+        6.123233995736766e-17,
+        -1.0,
+        0.0,
+        2.0
+      ],
+      [
+        1.0,
+        6.123233995736766e-17,
+        0.0,
+        1.75
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "delivery_T_room_from_mjcf": [
+      [
+        6.123233995736766e-17,
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        6.123233995736766e-17,
+        0.0,
+        1.75
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "pickup_local_object_xyz": [
+      0.34,
+      -0.08,
+      0.785
+    ],
+    "pickup_predicted_world_xyz": [
+      2.08,
+      2.09,
+      0.785
+    ],
+    "pickup_actual_world_xyz": [
+      2.0799999237060547,
+      2.0899999141693115,
+      0.7843203544616699
+    ],
+    "transform_error_m": 0.0006796455480319849
+  },
+  "navigation": {
+    "pickup_target_pose": {
+      "x": 2.0,
+      "y": 1.75,
+      "yaw": 1.5707963267948966
+    },
+    "pickup_measured_pose": {
+      "x": 1.999997615814209,
+      "y": 1.7499996423721313,
+      "yaw": 1.570795432725225
+    },
+    "pickup_error_m": 2.410858680743776e-06,
+    "delivery_target_pose": {
+      "x": 0.0,
+      "y": 1.75,
+      "yaw": 1.5707963267948966
+    },
+    "delivery_measured_pose": {
+      "x": -2.384185791015625e-07,
+      "y": 1.75,
+      "yaw": 1.5707969228412733
+    },
+    "delivery_error_m": 2.384185791015625e-07,
+    "base_joint_target": [
+      2.5,
+      0.75,
+      1.5707963267948966
+    ],
+    "base_joint_measured": [
+      2.500001907348633,
+      0.7499995231628418,
+      1.5707954168319702
+    ]
+  },
+  "manipulation": {
+    "robot_asset": "official_franka_mjcf_with_generated_planar_root",
+    "close_contacts": {
+      "contact_count": 44,
+      "contact_positions_xyz": [
+        [
+          2.056877851486206,
+          2.087064743041992,
+          0.8089832067489624
+        ],
+        [
+          2.056880235671997,
+          2.0888490676879883,
+          0.8089919090270996
+        ],
+        [
+          2.058098316192627,
+          2.080872058868408,
+          0.8117461204528809
+        ],
+        [
+          2.058100461959839,
+          2.095701217651367,
+          0.8125516176223755
+        ],
+        [
+          2.058107376098633,
+          2.0826032161712646,
+          0.8112287521362305
+        ],
+        [
+          2.0585427284240723,
+          2.0785574913024902,
+          0.7600246667861938
+        ],
+        [
+          2.0585556030273438,
+          2.0955464839935303,
+          0.7598875164985657
+        ],
+        [
+          2.058560371398926,
+          2.0786893367767334,
+          0.7770188450813293
+        ],
+        [
+          2.058572769165039,
+          2.0956835746765137,
+          0.7768763303756714
+        ],
+        [
+          2.059293031692505,
+          2.0785610675811768,
+          0.7600247263908386
+        ],
+        [
+          2.0592970848083496,
+          2.084545612335205,
+          0.7599763870239258
+        ],
+        [
+          2.0592989921569824,
+          2.078601837158203,
+          0.7660170793533325
+        ],
+        [
+          2.059300661087036,
+          2.0895602703094482,
+          0.7599356770515442
+        ],
+        [
+          2.059303045272827,
+          2.078641176223755,
+          0.7700243592262268
+        ],
+        [
+          2.0593032836914062,
+          2.084594249725342,
+          0.765961229801178
+        ],
+        [
+          2.05930495262146,
+          2.0955452919006348,
+          0.7598876357078552
+        ],
+        [
+          2.0593066215515137,
+          2.0896010398864746,
+          0.7659282684326172
+        ],
+        [
+          2.0593104362487793,
+          2.078690528869629,
+          0.7770167589187622
+        ],
+        [
+          2.0593113899230957,
+          2.0955939292907715,
+          0.7658725380897522
+        ],
+        [
+          2.0593156814575195,
+          2.095625877380371,
+          0.7698872089385986
+        ],
+        [
+          2.0593228340148926,
+          2.0956826210021973,
+          0.7768722176551819
+        ],
+        [
+          2.099417209625244,
+          2.0785536766052246,
+          0.759965181350708
+        ],
+        [
+          2.099421501159668,
+          2.0845460891723633,
+          0.7599095106124878
+        ],
+        [
+          2.099423408508301,
+          2.078601598739624,
+          0.7659504413604736
+        ],
+        [
+          2.0994253158569336,
+          2.089553117752075,
+          0.759876549243927
+        ],
+        [
+          2.0994272232055664,
+          2.078634262084961,
+          0.7699648141860962
+        ],
+        [
+          2.0994279384613037,
+          2.0845870971679688,
+          0.7659021019935608
+        ],
+        [
+          2.0994296073913574,
+          2.095545530319214,
+          0.7598206996917725
+        ],
+        [
+          2.099431037902832,
+          2.0896012783050537,
+          0.7658613920211792
+        ],
+        [
+          2.0994317531585693,
+          2.0846266746520996,
+          0.7699092626571655
+        ],
+        [
+          2.0994343757629395,
+          2.07869029045105,
+          0.7769500613212585
+        ],
+        [
+          2.099435329437256,
+          2.0955865383148193,
+          0.7658132314682007
+        ],
+        [
+          2.099435329437256,
+          2.0896339416503906,
+          0.7698761820793152
+        ],
+        [
+          2.0994389057159424,
+          2.0846757888793945,
+          0.7769017815589905
+        ],
+        [
+          2.0994396209716797,
+          2.0956263542175293,
+          0.7698203921318054
+        ],
+        [
+          2.099442958831787,
+          2.0896904468536377,
+          0.776861310005188
+        ],
+        [
+          2.099447011947632,
+          2.0956757068634033,
+          0.7768128514289856
+        ],
+        [
+          2.1001675128936768,
+          2.078552484512329,
+          0.7599610090255737
+        ],
+        [
+          2.100179433822632,
+          2.0955467224121094,
+          0.7598185539245605
+        ],
+        [
+          2.100184440612793,
+          2.0786898136138916,
+          0.7769500613212585
+        ],
+        [
+          2.1001973152160645,
+          2.0956790447235107,
+          0.7768129110336304
+        ],
+        [
+          2.1007206439971924,
+          2.0923233032226562,
+          0.811083972454071
+        ],
+        [
+          2.1007299423217773,
+          2.0800535678863525,
+          0.8125156760215759
+        ],
+        [
+          2.1018667221069336,
+          2.087148666381836,
+          0.8089357614517212
+        ]
+      ],
+      "contact_force_norms_n": [
+        1.1366337537765503,
+        1.1350558996200562,
+        0.36777931451797485,
+        0.36239638924598694,
+        0.3696814179420471,
+        0.497435063123703,
+        0.49393230676651,
+        0.5015251040458679,
+        0.4980214238166809,
+        0.7107548713684082,
+        0.7094578146934509,
+        0.7121847867965698,
+        0.7084558606147766,
+        0.7131640315055847,
+        0.7109097242355347,
+        0.7071672081947327,
+        0.7099095582962036,
+        0.71489018201828,
+        0.7086519002914429,
+        0.7096111178398132,
+        0.7113365530967712,
+        0.6418800950050354,
+        0.6432587504386902,
+        0.6403787136077881,
+        0.644433319568634,
+        0.6394836902618408,
+        0.6417992115020752,
+        0.6458039879798889,
+        0.6429314613342285,
+        0.6408613324165344,
+        0.6377827525138855,
+        0.6443522572517395,
+        0.6420040130615234,
+        0.6391345858573914,
+        0.6434062123298645,
+        0.6403020024299622,
+        0.6416913866996765,
+        0.428824782371521,
+        0.4328291118144989,
+        0.4247032105922699,
+        0.4287278354167938,
+        0.28073808550834656,
+        0.2730574607849121,
+        1.1491849422454834
+      ]
+    },
+    "initial_object_xyz": [
+      2.0799999237060547,
+      2.0899999141693115,
+      0.7843203544616699
+    ],
+    "lifted_object_xyz": [
+      2.0790696144104004,
+      2.0893266201019287,
+      0.9469761252403259
+    ],
+    "object_lift_m": 0.162655770778656,
+    "hand_payload_distance_after_lift_m": 0.09954295307397842,
+    "hand_payload_distance_after_retract_m": 0.09968791157007217,
+    "hand_payload_distance_after_transport_m": 0.12308156490325928,
+    "transport_checkpoints": [
+      {
+        "segment": 1,
+        "base_xy": [
+          1.75,
+          1.75
+        ],
+        "payload_hand_distance_m": 0.10231232643127441,
+        "finger_qpos_m": [
+          0.018522076308727264,
+          0.018524138256907463
+        ]
+      },
+      {
+        "segment": 2,
+        "base_xy": [
+          1.5,
+          1.75
+        ],
+        "payload_hand_distance_m": 0.10452096909284592,
+        "finger_qpos_m": [
+          0.0184923205524683,
+          0.018495120108127594
+        ]
+      },
+      {
+        "segment": 3,
+        "base_xy": [
+          1.25,
+          1.75
+        ],
+        "payload_hand_distance_m": 0.10675034672021866,
+        "finger_qpos_m": [
+          0.018461426720023155,
+          0.0184641033411026
+        ]
+      },
+      {
+        "segment": 4,
+        "base_xy": [
+          1.0,
+          1.75
+        ],
+        "payload_hand_distance_m": 0.10915086418390274,
+        "finger_qpos_m": [
+          0.018451133742928505,
+          0.018452972173690796
+        ]
+      },
+      {
+        "segment": 5,
+        "base_xy": [
+          0.75,
+          1.75
+        ],
+        "payload_hand_distance_m": 0.1117100790143013,
+        "finger_qpos_m": [
+          0.018424034118652344,
+          0.0184269268065691
+        ]
+      },
+      {
+        "segment": 6,
+        "base_xy": [
+          0.5,
+          1.75
+        ],
+        "payload_hand_distance_m": 0.11426997929811478,
+        "finger_qpos_m": [
+          0.018440373241901398,
+          0.018442362546920776
+        ]
+      },
+      {
+        "segment": 7,
+        "base_xy": [
+          0.25,
+          1.75
+        ],
+        "payload_hand_distance_m": 0.11683339625597,
+        "finger_qpos_m": [
+          0.0184708870947361,
+          0.018473578616976738
+        ]
+      },
+      {
+        "segment": 8,
+        "base_xy": [
+          0.0,
+          1.75
+        ],
+        "payload_hand_distance_m": 0.11944392323493958,
+        "finger_qpos_m": [
+          0.018389010801911354,
+          0.01839066855609417
+        ]
+      },
+      {
+        "segment": "final_orientation",
+        "base_xy": [
+          0.0,
+          1.75
+        ],
+        "payload_hand_distance_m": 0.12308156490325928
+      }
+    ],
+    "phase_metrics": {
+      "pregrasp": {
+        "commanded_hand_xyz": [
+          2.0799999237060547,
+          2.0899999141693115,
+          0.9643203616142273
+        ],
+        "measured_hand_xyz": [
+          2.0794920921325684,
+          2.0892248153686523,
+          0.9629388451576233
+        ],
+        "hand_error_m": 0.001663508010096848,
+        "control_steps": 204
+      },
+      "reach": {
+        "commanded_hand_xyz": [
+          2.0799999237060547,
+          2.0899999141693115,
+          0.8735703426599503
+        ],
+        "measured_hand_xyz": [
+          2.0796570777893066,
+          2.088191270828247,
+          0.8725651502609253
+        ],
+        "hand_error_m": 0.0020974140785417566,
+        "control_steps": 100
+      },
+      "lift": {
+        "commanded_hand_xyz": [
+          2.0799999237060547,
+          2.0899999141693115,
+          1.05
+        ],
+        "measured_hand_xyz": [
+          2.0794906616210938,
+          2.0881459712982178,
+          1.0458033084869385
+        ],
+        "hand_error_m": 0.004616131680992332,
+        "control_steps": 192
+      },
+      "grip_width_hold": {
+        "finger_target_qpos_m": [
+          0.017548348754644394,
+          0.017554407939314842
+        ],
+        "preload_per_finger_m": 0.0,
+        "preload_control_steps": 1,
+        "mode": "post_lift_position_hold_after_force_close",
+        "kinematic_object_attachment": false
+      },
+      "carry_pose_hold": {
+        "commanded_hand_xyz": [
+          2.079463243484497,
+          2.0879857540130615,
+          1.0465092658996582
+        ],
+        "measured_hand_xyz": [
+          2.0794522762298584,
+          2.087942361831665,
+          1.0467140674591064
+        ],
+        "control_steps": 10,
+        "strategy": "retain_verified_lift_pose"
+      },
+      "above_target": {
+        "commanded_hand_xyz": [
+          0.09765944629907608,
+          2.2499423027038574,
+          0.9674085712432862
+        ],
+        "measured_hand_xyz": [
+          0.09723643958568573,
+          2.2462358474731445,
+          0.9631235003471375
+        ],
+        "hand_error_m": 0.005681423909714271,
+        "control_steps": 185
+      },
+      "retreat": {
+        "commanded_hand_xyz": [
+          0.09765944629907608,
+          2.2499423027038574,
+          1.1
+        ],
+        "measured_hand_xyz": [
+          0.09726263582706451,
+          2.2483465671539307,
+          1.092862606048584
+        ],
+        "hand_error_m": 0.00732435819124852,
+        "control_steps": 100
+      }
+    },
+    "placement_metrics": {
+      "horizontal_error_m": 0.009690798819065094,
+      "lemon_bottom_z_m": 0.7560124397277832,
+      "bowl_rim_z_m": 0.8073922991752625,
+      "below_rim": true
+    }
+  },
+  "grasp_success": true,
+  "payload_lost_during_transport": false,
+  "place_success": true,
+  "transport_success": true,
+  "recorded_control_steps": 4922,
+  "recorded_video_frames": 0,
+  "upstream": {
+    "url": "https://github.com/wangxunx/franka_fruit_pick_demo",
+    "tested_commit": "64ae838",
+    "local_root": "/persistent/projects/reference-franka"
+  },
+  "limitations": [
+    "The planar base is position-controlled and navigation collision safety is enforced by the inflated A* grid.",
+    "The holonomic base preserves its verified grasp heading while loaded instead of rotating the payload at path corners.",
+    "The official Franka arm, finger pads, object contacts, payload retention, and release remain physically simulated."
+  ],
+  "artifacts": {
+    "provenance": "Rendered directly from one continuous Genesis simulation state",
+    "synthetic_or_reconstructed": false,
+    "key_frames": [],
+    "full_run_video": null,
+    "structured_result": "mobile_mjcf_pipeline_result.json",
+    "generated_robot_asset": "generated_assets/panda_planar_official_gripper.xml",
+    "upstream_credit": "https://github.com/wangxunx/franka_fruit_pick_demo",
+    "upstream_commit": "64ae838"
+  }
+}
+[38;5;159m[Genesis] [07:40:50] [INFO] 💤 Exiting Genesis and caching compiled kernels...[0m

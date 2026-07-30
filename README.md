@@ -206,6 +206,11 @@ cd /persistent/projects/radeon-home
 `batch_summary.json` 包含端到端成功率、95% Wilson 置信区间、抓取率、
 带载保持率、放置率、失败阶段计数、平均误差和单次运行时间。
 
+2026-07-30 Radeon Cloud 正式评测完成 10/10 次端到端成功，样本成功率
+100%，95% Wilson 区间为 72.25%–100%，平均放置水平误差 9.79 mm。
+原始 JSON、逐次日志和严谨结果解释见
+[`docs/mobile_mjcf_batch_evaluation_20260730.md`](docs/mobile_mjcf_batch_evaluation_20260730.md)。
+
 运行任务级约束模式批量对照：
 
 ```bash

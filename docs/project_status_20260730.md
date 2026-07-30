@@ -221,4 +221,11 @@ The resumable physical-MJCF multi-seed runner is now available as
 confidence interval and separates grasp, payload-retention, placement, and
 execution failures. The first 10-seed Radeon Cloud run is the next active
 experiment.
+
+The first Radeon Cloud batch has now completed: 10/10 end-to-end successes
+across ten seeded starting positions, with a 95% Wilson interval of
+72.25%–100%, no execution failures, and 9.79 mm mean horizontal placement
+error. This is repeatability evidence for the fixed parcel benchmark, not a
+claim of universal 100% robustness. See
+[the bilingual batch report](mobile_mjcf_batch_evaluation_20260730.md).
 - [Bilingual evaluation report](evaluation_report_bilingual.md)
