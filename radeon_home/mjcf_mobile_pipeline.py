@@ -111,6 +111,52 @@ OBJECT_PROFILES: dict[str, PhysicalObjectProfile] = {
 }
 
 
+@dataclass
+class SlipDetector:
+    """Detect payload drift continuously in the hand-relative frame."""
+
+    desired_relative_xyz: tuple[float, float, float]
+    dt: float = 0.01
+    drift_threshold_m: float = 0.025
+    velocity_threshold_m_s: float = 0.12
+    consecutive_required: int = 2
+    previous_relative_xyz: tuple[float, float, float] | None = None
+    consecutive_count: int = 0
+    max_drift_m: float = 0.0
+    max_slip_velocity_m_s: float = 0.0
+
+    def observe(self, relative_xyz) -> dict | None:
+        relative = tuple(float(value) for value in relative_xyz)
+        drift = math.dist(relative, self.desired_relative_xyz)
+        velocity = 0.0
+        if self.previous_relative_xyz is not None:
+            velocity = math.dist(relative, self.previous_relative_xyz) / self.dt
+        self.previous_relative_xyz = relative
+        self.max_drift_m = max(self.max_drift_m, drift)
+        self.max_slip_velocity_m_s = max(self.max_slip_velocity_m_s, velocity)
+        suspicious = drift >= self.drift_threshold_m or (
+            drift >= self.drift_threshold_m * 0.5
+            and velocity >= self.velocity_threshold_m_s
+        )
+        self.consecutive_count = self.consecutive_count + 1 if suspicious else 0
+        if self.consecutive_count < self.consecutive_required:
+            return None
+        return {
+            "relative_xyz": list(relative),
+            "drift_m": drift,
+            "slip_velocity_m_s": velocity,
+            "trigger": (
+                "relative_drift"
+                if drift >= self.drift_threshold_m
+                else "slip_velocity"
+            ),
+        }
+
+    def reset_observation(self, relative_xyz) -> None:
+        self.previous_relative_xyz = tuple(float(value) for value in relative_xyz)
+        self.consecutive_count = 0
+
+
 def docking_pose(zone: str) -> PlanarPose:
     """Face local +x toward furniture on the nearest north/south room wall."""
     x, y = SEMANTIC_DOCKS[zone]
@@ -216,6 +262,43 @@ def prepare_planar_franka_mjcf(reference_root: Path, output_dir: Path) -> Path:
             },
         ),
     )
+    # A physical support tray under the low carry pose. Tall/heavy payloads
+    # remain gripped, but downward slip can settle onto this base-mounted
+    # surface instead of falling. This is ordinary collision contact: no weld,
+    # latch, teleport, or kinematic attachment is introduced.
+    tray_body = ET.Element(
+        "body",
+        {
+            "name": "payload_tray_body",
+            "pos": "-0.20 -0.05 0.05",
+        },
+    )
+    ET.SubElement(
+        tray_body,
+        "joint",
+        {
+            "name": "tray_slide",
+            "type": "slide",
+            "axis": "1 0 0",
+            "range": "0 0.46",
+            "limited": "true",
+            "damping": "80",
+            "armature": "0",
+        },
+    )
+    ET.SubElement(
+        tray_body,
+        "geom",
+        {
+            "name": "mobile_payload_support_tray",
+            "type": "box",
+            "size": "0.12 0.10 0.01",
+            "rgba": "0.20 0.28 0.38 1",
+            "friction": "1.5 0.01 0.001",
+            "mass": "0.05",
+        },
+    )
+    link0.append(tray_body)
     output_dir.mkdir(parents=True, exist_ok=True)
     destination = output_dir / "panda_planar_official_gripper.xml"
     tree.write(destination, encoding="utf-8", xml_declaration=True)
@@ -299,12 +382,14 @@ class PlanarFrankaController:
         self.close_force = close_force
         self.base_indices = [_joint_index(self.robot, name) for name in ("base_x", "base_y", "base_yaw")]
         self.arm_indices = [_joint_index(self.robot, f"joint{i}") for i in range(1, 8)]
+        self.tray_index = _joint_index(self.robot, "tray_slide")
         self.finger_indices = [_joint_index(self.robot, name) for name in ("finger_joint1", "finger_joint2")]
         self.hand = self.robot.get_link("hand")
         self.base_target = np.zeros(3)
         self.arm_target = np.asarray(ARM_QPOS, dtype=float)
         self.finger_closed = False
         self.finger_hold_target = None
+        self.tray_target = 0.0
 
         qpos = self.robot.get_qpos().detach().cpu().numpy().reshape(-1)
         qpos[self.base_indices] = self.base_target
@@ -327,6 +412,10 @@ class PlanarFrankaController:
         kv[self.finger_indices] = 1000.0
         force_min[self.finger_indices] = -70.0
         force_max[self.finger_indices] = 70.0
+        kp[self.tray_index] = 3000.0
+        kv[self.tray_index] = 300.0
+        force_min[self.tray_index] = -500.0
+        force_max[self.tray_index] = 500.0
         self.robot.set_dofs_kp(kp)
         self.robot.set_dofs_kv(kv)
         self.robot.set_dofs_force_range(force_min, force_max)
@@ -334,6 +423,9 @@ class PlanarFrankaController:
     def _command(self) -> None:
         self.robot.control_dofs_position(self.base_target, self.base_indices)
         self.robot.control_dofs_position(self.arm_target, self.arm_indices)
+        self.robot.control_dofs_position(
+            np.array([self.tray_target]), [self.tray_index]
+        )
         if self.finger_closed:
             if self.finger_hold_target is None:
                 self.robot.control_dofs_force(
@@ -366,7 +458,15 @@ class PlanarFrankaController:
         yaw = math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
         return PlanarPose(float(xy[0]), float(xy[1]), float(yaw))
 
-    def move_base(self, start: PlanarPose, target: PlanarPose, steps: int) -> None:
+    def move_base(
+        self,
+        start: PlanarPose,
+        target: PlanarPose,
+        steps: int,
+        *,
+        payload=None,
+        slip_detector: SlipDetector | None = None,
+    ) -> dict | None:
         yaw_delta = _angle_delta(target.yaw, start.yaw)
         for linear_alpha in np.linspace(0.0, 1.0, steps):
             # Cubic smoothstep gives zero velocity at both endpoints.  A
@@ -384,6 +484,57 @@ class PlanarFrankaController:
                 ]
             )
             self.step()
+            if payload is not None and slip_detector is not None:
+                relative = _entity_pos(payload) - _entity_pos(self.hand)
+                event = slip_detector.observe(relative)
+                if event is not None:
+                    event["base_pose"] = vars(self.measured_base_pose())
+                    event["hand_payload_distance_m"] = float(
+                        np.linalg.norm(relative)
+                    )
+                    return event
+        return None
+
+    def recenter_payload(
+        self,
+        payload,
+        desired_relative_xyz: np.ndarray,
+        grasp_quat: np.ndarray,
+    ) -> dict:
+        """Stop the base, re-establish finger contact, and rebaseline slip."""
+        before_relative = _entity_pos(payload) - _entity_pos(self.hand)
+        requested_hand = _entity_pos(payload) - desired_relative_xyz
+        current_hand = _entity_pos(self.hand)
+        # Airborne hand-following corrections of even 5 mm were observed to
+        # pull the fingertips clear of tall payloads. Keep the arm stationary,
+        # return the fingers to force control, then apply only a 0.1 mm
+        # symmetric preload before continuing from the stopped base pose.
+        self.finger_hold_target = None
+        self.hold(50)
+        self.ramp_grip_width(preload_m=0.0001, steps=100)
+        self.hold(30)
+        after_relative = _entity_pos(payload) - _entity_pos(self.hand)
+        after_drift = float(
+            np.linalg.norm(after_relative - desired_relative_xyz)
+        )
+        distance = float(np.linalg.norm(after_relative))
+        return {
+            "before_relative_xyz": before_relative.tolist(),
+            "requested_hand_xyz": requested_hand.tolist(),
+            "bounded_hand_target_xyz": current_hand.tolist(),
+            "bounded_adjustment_m": 0.0,
+            "motion": {
+                "strategy": "stationary_arm_force_regrip_and_rebaseline",
+                "force_control_steps": 50,
+                "preload_per_finger_m": 0.0001,
+                "preload_steps": 100,
+                "settle_steps": 30,
+            },
+            "after_relative_xyz": after_relative.tolist(),
+            "after_drift_m": after_drift,
+            "hand_payload_distance_m": distance,
+            "success": bool(distance <= 0.18),
+        }
 
     def follow_path(
         self,
@@ -394,9 +545,21 @@ class PlanarFrankaController:
         steps_per_cell: int,
         payload=None,
         max_payload_distance: float = 0.18,
+        grasp_quat=None,
+        max_recenters: int = 2,
+        slip_drift_threshold_m: float = 0.025,
     ) -> tuple[bool, list[dict]]:
         current = self.measured_base_pose()
         checkpoints = []
+        recovery_events = 0
+        slip_detector = None
+        desired_relative = None
+        if payload is not None:
+            desired_relative = _entity_pos(payload) - _entity_pos(self.hand)
+            slip_detector = SlipDetector(
+                tuple(desired_relative.tolist()),
+                drift_threshold_m=slip_drift_threshold_m,
+            )
         for segment_index, cell in enumerate(cells[1:], start=1):
             next_xy = grid.cell_to_world(cell)
             segment_yaw = (
@@ -417,8 +580,22 @@ class PlanarFrankaController:
                     ),
                 )
                 rotated = PlanarPose(current.x, current.y, segment_yaw)
-                self.move_base(current, rotated, rotation_steps)
+                event = self.move_base(
+                    current,
+                    rotated,
+                    rotation_steps,
+                    payload=payload,
+                    slip_detector=slip_detector,
+                )
                 current = rotated
+                if event is not None:
+                    checkpoints.append(
+                        {
+                            "segment": f"{segment_index}_rotation_slip_stop",
+                            **event,
+                        }
+                    )
+                    return True, checkpoints
                 rotation_distance = float(
                     np.linalg.norm(_entity_pos(payload) - _entity_pos(self.hand))
                 )
@@ -441,7 +618,58 @@ class PlanarFrankaController:
                 if rotation_distance > max_payload_distance:
                     return True, checkpoints
             target = PlanarPose(next_xy[0], next_xy[1], segment_yaw)
-            self.move_base(current, target, steps_per_cell)
+            event = self.move_base(
+                current,
+                target,
+                steps_per_cell,
+                payload=payload,
+                slip_detector=slip_detector,
+            )
+            while (
+                event is not None
+                and payload is not None
+                and grasp_quat is not None
+                and recovery_events < max_recenters
+            ):
+                stopped_pose = self.measured_base_pose()
+                recovery = self.recenter_payload(
+                    payload, desired_relative, grasp_quat
+                )
+                recovery_events += 1
+                checkpoints.append(
+                    {
+                        "segment": f"{segment_index}_slip_recovery",
+                        "slip_event": event,
+                        "recovery_index": recovery_events,
+                        "recovery": recovery,
+                    }
+                )
+                if not recovery["success"]:
+                    return True, checkpoints
+                desired_relative[:] = np.asarray(
+                    recovery["after_relative_xyz"], dtype=float
+                )
+                slip_detector.desired_relative_xyz = tuple(
+                    desired_relative.tolist()
+                )
+                slip_detector.reset_observation(
+                    _entity_pos(payload) - _entity_pos(self.hand)
+                )
+                event = self.move_base(
+                    stopped_pose,
+                    target,
+                    steps_per_cell,
+                    payload=payload,
+                    slip_detector=slip_detector,
+                )
+            if event is not None:
+                checkpoints.append(
+                    {
+                        "segment": f"{segment_index}_slip_stop",
+                        **event,
+                    }
+                )
+                return True, checkpoints
             current = target
             if payload is not None:
                 distance = float(
@@ -465,11 +693,54 @@ class PlanarFrankaController:
                 if distance > max_payload_distance:
                     return True, checkpoints
         target_xy = grid.cell_to_world(cells[-1])
-        self.move_base(
+        final_target = PlanarPose(target_xy[0], target_xy[1], final_yaw)
+        event = self.move_base(
             current,
-            PlanarPose(target_xy[0], target_xy[1], final_yaw),
+            final_target,
             max(80, steps_per_cell),
+            payload=payload,
+            slip_detector=slip_detector,
         )
+        while (
+            event is not None
+            and payload is not None
+            and grasp_quat is not None
+            and recovery_events < max_recenters
+        ):
+            stopped_pose = self.measured_base_pose()
+            recovery = self.recenter_payload(
+                payload, desired_relative, grasp_quat
+            )
+            recovery_events += 1
+            checkpoints.append(
+                {
+                    "segment": "final_slip_recovery",
+                    "slip_event": event,
+                    "recovery_index": recovery_events,
+                    "recovery": recovery,
+                }
+            )
+            if not recovery["success"]:
+                return True, checkpoints
+            desired_relative[:] = np.asarray(
+                recovery["after_relative_xyz"], dtype=float
+            )
+            slip_detector.desired_relative_xyz = tuple(
+                desired_relative.tolist()
+            )
+            slip_detector.reset_observation(
+                _entity_pos(payload) - _entity_pos(self.hand)
+            )
+            event = self.move_base(
+                stopped_pose,
+                final_target,
+                max(80, steps_per_cell),
+                payload=payload,
+                slip_detector=slip_detector,
+            )
+        if event is not None:
+            checkpoints.append({"segment": "final_slip_stop", **event})
+            return True, checkpoints
         self.hold(120)
         if payload is not None:
             distance = float(
@@ -557,6 +828,31 @@ class PlanarFrankaController:
         self.finger_closed = False
         self.finger_hold_target = None
         self.hold(steps)
+
+    def deploy_tray(self, steps: int = 120) -> dict:
+        start = float(
+            self.robot.get_dofs_position([self.tray_index])
+            .detach()
+            .cpu()
+            .numpy()
+            .reshape(-1)[0]
+        )
+        for target in np.linspace(start, 0.46, steps):
+            self.tray_target = float(target)
+            self.step()
+        self.hold(20)
+        measured = float(
+            self.robot.get_dofs_position([self.tray_index])
+            .detach()
+            .cpu()
+            .numpy()
+            .reshape(-1)[0]
+        )
+        return {
+            "commanded_extension_m": self.tray_target,
+            "measured_extension_m": measured,
+            "control_steps": steps + 20,
+        }
 
 
 def _camera_pose(frame: PlanarPose, local_xyz: tuple[float, float, float]) -> tuple[float, float, float]:
@@ -844,19 +1140,62 @@ def run(args: argparse.Namespace) -> dict:
 
     payload_lost = not grasp_success
     payload_distance_after_retract = hand_payload_distance
+    carry_mode = args.carry_mode
     if not payload_lost:
-        # A lateral retract was tested and rejected: despite a slow trajectory,
-        # the smooth payload slipped during the 16 cm cross-gripper motion.  The
-        # already verified lift pose is compact enough for the inflated route,
-        # so retain it and let contacts settle before moving the base.
-        carry = _entity_pos(controller.hand)
-        controller.hold(10)
-        phase_metrics["carry_pose_hold"] = {
-            "commanded_hand_xyz": carry.tolist(),
-            "measured_hand_xyz": _entity_pos(controller.hand).tolist(),
-            "control_steps": 10,
-            "strategy": "retain_verified_lift_pose",
-        }
+        if carry_mode == "auto":
+            carry_mode = (
+                "body_centered"
+                if object_profile.mass_kg >= 0.10
+                or object_profile.size_xyz_m[2] >= 0.09
+                else "lifted"
+            )
+        if carry_mode == "body_centered":
+            phase_metrics["tray_deploy"] = controller.deploy_tray()
+            relative_after_lift = _entity_pos(payload) - _entity_pos(
+                controller.hand
+            )
+            tray_top_z = 0.75 + 0.05 + 0.01
+            desired_payload_on_tray = np.asarray(
+                pickup_target.local_to_world(
+                    [
+                        0.26,
+                        -0.05,
+                        tray_top_z
+                        + object_profile.size_xyz_m[2] / 2.0
+                        + 0.002,
+                    ]
+                ),
+                dtype=float,
+            )
+            carry = desired_payload_on_tray - relative_after_lift
+            phase_metrics["carry_pose_hold"] = {
+                **controller.move_hand(
+                    carry,
+                    grasp_quat,
+                    minimum_steps=140,
+                    max_joint_delta=0.002,
+                ),
+                "strategy": "lower_body_centered_carry_pose",
+                "carry_mode": carry_mode,
+                "desired_payload_on_support_xyz": (
+                    desired_payload_on_tray.tolist()
+                ),
+                "payload_relative_after_lift_xyz": (
+                    relative_after_lift.tolist()
+                ),
+                "physical_support": "mobile_payload_support_tray",
+            }
+            controller.hold(20)
+        else:
+            carry = _entity_pos(controller.hand)
+            controller.hold(10)
+            phase_metrics["carry_pose_hold"] = {
+                "commanded_hand_xyz": carry.tolist(),
+                "measured_hand_xyz": _entity_pos(controller.hand).tolist(),
+                "control_steps": 10,
+                "strategy": "retain_verified_lift_pose",
+                "carry_mode": carry_mode,
+            }
         payload_distance_after_retract = float(
             np.linalg.norm(_entity_pos(payload) - _entity_pos(controller.hand))
         )
@@ -874,6 +1213,9 @@ def run(args: argparse.Namespace) -> dict:
             final_yaw=bundle["delivery_frame"].yaw,
             steps_per_cell=args.transport_steps,
             payload=payload,
+            grasp_quat=grasp_quat,
+            max_recenters=args.max_recenters,
+            slip_drift_threshold_m=args.slip_drift_threshold_m,
         )
         measured_delivery = controller.measured_base_pose()
         delivery_error = float(
@@ -887,7 +1229,9 @@ def run(args: argparse.Namespace) -> dict:
         payload_distance_after_transport = float(
             np.linalg.norm(_entity_pos(payload) - _entity_pos(controller.hand))
         )
-        payload_lost = payload_distance_after_transport > 0.18
+        payload_lost = (
+            payload_lost or payload_distance_after_transport > 0.18
+        )
         recorder.capture("delivery_dock", mode="delivery")
     else:
         payload_distance_after_transport = hand_payload_distance
@@ -898,22 +1242,66 @@ def run(args: argparse.Namespace) -> dict:
         bowl = bundle["bowl"]
         bowl_pos = _entity_pos(bowl)
         bowl_aabb = _entity_aabb(bowl)
-        above = np.array(
-            [bowl_pos[0], bowl_pos[1], float(bowl_aabb[1, 2]) + 0.16]
-        )
-        phase_metrics["above_target"] = controller.move_hand(
-            above, grasp_quat, minimum_steps=120, max_joint_delta=0.004
-        )
-        recorder.capture("above_target", mode="delivery")
-        controller.open(80)
-        controller.hold(60)
-        retreat = np.array([above[0], above[1], RETREAT_HAND_Z])
-        phase_metrics["retreat"] = controller.move_hand(
-            retreat, grasp_quat, minimum_steps=80
-        )
-        controller.hold(80)
-        place_success, placement_metrics = _inside_bowl(payload, bowl)
-        recorder.capture("released_and_settled", mode="delivery")
+        if carry_mode == "body_centered":
+            unload_start = _entity_pos(controller.hand)
+            unload_target = unload_start + np.array([0.0, 0.0, 0.10])
+            phase_metrics["unload_from_support"] = controller.move_hand(
+                unload_target,
+                grasp_quat,
+                minimum_steps=140,
+                max_joint_delta=0.002,
+            )
+            controller.hold(20)
+            unload_distance = float(
+                np.linalg.norm(
+                    _entity_pos(payload) - _entity_pos(controller.hand)
+                )
+            )
+            phase_metrics["unload_from_support"][
+                "hand_payload_distance_m"
+            ] = unload_distance
+            if unload_distance > 0.18:
+                payload_lost = True
+                phase_metrics["unload_from_support"]["success"] = False
+            else:
+                phase_metrics["unload_from_support"]["success"] = True
+        if payload_lost:
+            placement_metrics = {
+                "skipped": True,
+                "reason": "payload_lost_while_unloading_support",
+            }
+        else:
+            current_payload_relative = _entity_pos(payload) - _entity_pos(
+                controller.hand
+            )
+            desired_payload_release = np.array(
+                [
+                    bowl_pos[0],
+                    bowl_pos[1],
+                    float(bowl_aabb[1, 2]) + 0.03,
+                ]
+            )
+            above = desired_payload_release - current_payload_relative
+            phase_metrics["above_target"] = controller.move_hand(
+                above, grasp_quat, minimum_steps=120, max_joint_delta=0.004
+            )
+            recorder.capture("above_target", mode="delivery")
+            phase_metrics["payload_aware_release_target"] = {
+                "payload_relative_to_hand_xyz": (
+                    current_payload_relative.tolist()
+                ),
+                "desired_payload_release_xyz": desired_payload_release.tolist(),
+                "compensated_hand_target_xyz": above.tolist(),
+            }
+            controller.open(80)
+            controller.hold(60)
+            retreat = np.array([above[0], above[1], RETREAT_HAND_Z])
+            phase_metrics["retreat"] = controller.move_hand(
+                retreat, grasp_quat, minimum_steps=80
+            )
+            controller.hold(80)
+            place_success, placement_metrics = _inside_bowl(payload, bowl)
+            recorder.capture("released_and_settled", mode="delivery")
 
     pickup_predicted = np.asarray(
         pickup_target.local_to_world(bundle["payload_local"]), dtype=float
@@ -934,6 +1322,7 @@ def run(args: argparse.Namespace) -> dict:
                 "close_force_n": object_profile.close_force_n,
                 "yaw_deg": object_profile.yaw_deg,
                 "grasp_z_offset_m": args.grasp_z_offset_m,
+                "carry_mode_requested": args.carry_mode,
             },
             "source_zone": task.source_zone,
             "target_zone": task.target_zone,
@@ -1041,6 +1430,13 @@ def main() -> None:
     parser.add_argument("--target-zone", choices=sorted(SEMANTIC_DOCKS))
     parser.add_argument("--navigation-steps", type=int, default=30)
     parser.add_argument("--transport-steps", type=int, default=100)
+    parser.add_argument(
+        "--carry-mode",
+        choices=("auto", "lifted", "body_centered"),
+        default="auto",
+    )
+    parser.add_argument("--max-recenters", type=int, default=2)
+    parser.add_argument("--slip-drift-threshold-m", type=float, default=0.025)
     parser.add_argument("--video-stride", type=int, default=12)
     parser.add_argument(
         "--no-video",

@@ -5,6 +5,7 @@ import xml.etree.ElementTree as ET
 from radeon_home.mjcf_mobile_pipeline import (
     OBJECT_PROFILES,
     PlanarPose,
+    SlipDetector,
     delivery_pose_with_payload_heading,
     docking_pose,
     prepare_planar_franka_mjcf,
@@ -54,6 +55,32 @@ def test_object_profiles_have_graspable_geometry_and_requested_variety() -> None
         assert profile.density_kg_m3 > 0
 
 
+def test_slip_detector_requires_sustained_drift() -> None:
+    detector = SlipDetector(
+        (0.0, 0.0, -0.10),
+        drift_threshold_m=0.02,
+        velocity_threshold_m_s=10.0,
+        consecutive_required=2,
+    )
+    assert detector.observe([0.0, 0.0, -0.10]) is None
+    assert detector.observe([0.0, 0.0, -0.125]) is None
+    event = detector.observe([0.0, 0.0, -0.126])
+    assert event is not None
+    assert event["trigger"] == "relative_drift"
+    assert event["drift_m"] >= 0.02
+
+
+def test_slip_detector_reset_clears_trigger_streak() -> None:
+    detector = SlipDetector(
+        (0.0, 0.0, -0.10),
+        drift_threshold_m=0.02,
+        consecutive_required=2,
+    )
+    assert detector.observe([0.0, 0.0, -0.13]) is None
+    detector.reset_observation([0.0, 0.0, -0.10])
+    assert detector.observe([0.0, 0.0, -0.13]) is None
+
+
 def test_prepare_planar_mjcf_preserves_finger_pads(tmp_path: Path) -> None:
     source_dir = tmp_path / "reference" / "assets" / "robots" / "franka"
     source_dir.mkdir(parents=True)
@@ -81,6 +108,20 @@ def test_prepare_planar_mjcf_preserves_finger_pads(tmp_path: Path) -> None:
     assert link0_collision is not None
     assert link0_collision.attrib["contype"] == "0"
     assert link0_collision.attrib["conaffinity"] == "0"
+    support_tray = root.find(
+        "./worldbody/body[@name='link0']/body"
+        "[@name='payload_tray_body']/geom"
+        "[@name='mobile_payload_support_tray']"
+    )
+    assert support_tray is not None
+    assert support_tray.attrib["type"] == "box"
+    assert support_tray.attrib.get("contype") != "0"
+    tray_joint = root.find(
+        "./worldbody/body[@name='link0']/body"
+        "[@name='payload_tray_body']/joint[@name='tray_slide']"
+    )
+    assert tray_joint is not None
+    assert tray_joint.attrib["range"] == "0 0.46"
     compiler = root.find("compiler")
     assert compiler is not None
     assert Path(compiler.attrib["meshdir"]).is_absolute()

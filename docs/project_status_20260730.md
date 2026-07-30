@@ -238,4 +238,13 @@ Its first tall-carton run classified the changing failure stages and executed
 two distinct recovery actions, but correctly reported final failure rather
 than hiding it. See
 [the multi-object and recovery report](multiobject_recovery_evaluation_20260730.md).
+
+The transport controller has since been structurally upgraded with a lower
+body-centred carry pose, per-step slip monitoring, stationary force regrip, a
+retractable collision-based support tray, and vertical unloading with live
+payload-offset compensation. The previously failing 120 g tall carton and
+200 g heavy package now both complete the full task; a 40 g parcel regression
+also remains successful. A real 66 s heavy-package video and all structured
+results are documented in
+[the supported-carry success report](supported_carry_success_20260730.md).
 - [Bilingual evaluation report](evaluation_report_bilingual.md)
