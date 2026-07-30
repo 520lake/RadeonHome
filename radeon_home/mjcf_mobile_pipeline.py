@@ -199,7 +199,16 @@ def _joint_index(robot, name: str) -> int:
 
 
 class RunRecorder:
-    def __init__(self, output_dir: Path, overview, pickup_camera, delivery_camera, stride: int):
+    def __init__(
+        self,
+        output_dir: Path,
+        overview,
+        pickup_camera,
+        delivery_camera,
+        stride: int,
+        *,
+        enabled: bool = True,
+    ):
         self.output_dir = output_dir
         self.cameras = {
             "overview": overview,
@@ -208,18 +217,21 @@ class RunRecorder:
         }
         self.mode = "overview"
         self.stride = stride
+        self.enabled = enabled
         self.steps = 0
         self.frames: list[np.ndarray] = []
         self.key_frames: list[str] = []
 
     def on_step(self) -> None:
         self.steps += 1
-        if self.steps % self.stride == 0:
+        if self.enabled and self.steps % self.stride == 0:
             self.frames.append(self.cameras[self.mode].render(rgb=True)[0])
 
     def capture(self, tag: str, *, mode: str | None = None) -> None:
         if mode is not None:
             self.mode = mode
+        if not self.enabled:
+            return
         frame = self.cameras[self.mode].render(rgb=True)[0]
         filename = f"{len(self.key_frames):02d}_{tag}.png"
         import imageio.v2 as imageio
@@ -678,6 +690,8 @@ def run(args: argparse.Namespace) -> dict:
     )
     grid = build_room_grid()
     task = generate_task(args.seed, grid)
+    if args.source_zone is not None:
+        task = replace(task, source_zone=args.source_zone)
     if args.target_zone is not None:
         task = replace(task, target_zone=args.target_zone)
     plan = plan_transport(task, grid)
@@ -694,6 +708,7 @@ def run(args: argparse.Namespace) -> dict:
         bundle["pickup_camera"],
         bundle["delivery_camera"],
         args.video_stride,
+        enabled=not args.no_video,
     )
     controller = PlanarFrankaController(
         bundle, recorder, np.asarray(task.start_xy)
@@ -924,7 +939,7 @@ def run(args: argparse.Namespace) -> dict:
         "provenance": "Rendered directly from one continuous Genesis simulation state",
         "synthetic_or_reconstructed": False,
         "key_frames": recorder.key_frames,
-        "full_run_video": video_name,
+        "full_run_video": video_name if recorder.frames else None,
         "structured_result": result_name,
         "generated_robot_asset": str(planar_mjcf.relative_to(args.output_dir)),
         "upstream_credit": UPSTREAM_URL,
@@ -944,10 +959,16 @@ def main() -> None:
     parser.add_argument("--reference-root", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=20260729)
+    parser.add_argument("--source-zone", choices=sorted(SEMANTIC_DOCKS))
     parser.add_argument("--target-zone", choices=sorted(SEMANTIC_DOCKS))
     parser.add_argument("--navigation-steps", type=int, default=30)
     parser.add_argument("--transport-steps", type=int, default=100)
     parser.add_argument("--video-stride", type=int, default=12)
+    parser.add_argument(
+        "--no-video",
+        action="store_true",
+        help="Skip frame rendering for faster batch evaluation; JSON metrics remain.",
+    )
     parser.add_argument(
         "--grip-preload-m",
         type=float,

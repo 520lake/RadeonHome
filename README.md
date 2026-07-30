@@ -189,6 +189,23 @@ cd /persistent/projects/radeon-home
   --transport-steps 300
 ```
 
+运行当前物理 MJCF 管线的 10-seed 可恢复稳定性评测（不渲染视频，
+每个 trial 仍保存 JSON 和日志）：
+
+```bash
+/opt/venv/bin/python -m radeon_home.mjcf_batch_evaluation \
+  --start-seed 20260729 \
+  --count 10 \
+  --reference-root /persistent/projects/reference-franka \
+  --source-zone bedside_table \
+  --target-zone coffee_table \
+  --output-dir outputs/mobile-mjcf-batch-10 \
+  --resume
+```
+
+`batch_summary.json` 包含端到端成功率、95% Wilson 置信区间、抓取率、
+带载保持率、放置率、失败阶段计数、平均误差和单次运行时间。
+
 运行任务级约束模式批量对照：
 
 ```bash

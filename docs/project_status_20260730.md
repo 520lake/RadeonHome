@@ -215,4 +215,10 @@ but an award is not guaranteed. Its competitiveness now depends mainly on:
 - [Official fingertip-pad failure study](official_pad_evaluation_20260730.md)
 - [Grasp optimization log](grasp_optimization_20260730.md)
 - [ROCm benchmark](rocm_benchmark_20260730.md)
+
+The resumable physical-MJCF multi-seed runner is now available as
+`python -m radeon_home.mjcf_batch_evaluation`. It reports a 95% Wilson
+confidence interval and separates grasp, payload-retention, placement, and
+execution failures. The first 10-seed Radeon Cloud run is the next active
+experiment.
 - [Bilingual evaluation report](evaluation_report_bilingual.md)
