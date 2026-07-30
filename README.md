@@ -211,6 +211,38 @@ cd /persistent/projects/radeon-home
 原始 JSON、逐次日志和严谨结果解释见
 [`docs/mobile_mjcf_batch_evaluation_20260730.md`](docs/mobile_mjcf_batch_evaluation_20260730.md)。
 
+与 Franka Fruit-Pick 上游项目的贡献边界、可拆分 PR 和许可证风险见
+[`docs/upstream_contribution_assessment_20260730.md`](docs/upstream_contribution_assessment_20260730.md)。
+
+运行五类不同尺寸、质量和摩擦参数的包装物冒烟评测：
+
+```bash
+/opt/venv/bin/python -m radeon_home.mjcf_batch_evaluation \
+  --seeds 20260729 \
+  --object-profiles \
+    parcel_small parcel_medium parcel_wide carton_tall package_heavy \
+  --reference-root /persistent/projects/reference-franka \
+  --source-zone bedside_table \
+  --target-zone coffee_table \
+  --output-dir outputs/mobile-mjcf-multiobject-smoke
+```
+
+对失败物体运行最多两次、参数可追踪的回合级自动调整与重试：
+
+```bash
+/opt/venv/bin/python -m radeon_home.recovery_evaluation \
+  --seeds 20260729 \
+  --object-profiles carton_tall package_heavy \
+  --reference-root /persistent/projects/reference-franka \
+  --source-zone bedside_table \
+  --target-zone coffee_table \
+  --max-retries 2 \
+  --output-dir outputs/mobile-mjcf-recovery
+```
+
+当前恢复器会根据抓取失败、运输掉落或放置失败选择不同动作，并重建相同
+seed 的实验回合。它不是在同一连续场景中对已经掉落的物体现场再抓取。
+
 运行任务级约束模式批量对照：
 
 ```bash

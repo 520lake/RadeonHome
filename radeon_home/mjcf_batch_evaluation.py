@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 
+from .mjcf_mobile_pipeline import OBJECT_PROFILES
 from .spatial_tasks import SEMANTIC_DOCKS
 
 
@@ -71,6 +72,47 @@ def aggregate_results(results: list[dict], execution_failures: list[dict]) -> di
     outcome_counts = Counter(classify_trial(item) for item in results)
     if execution_failures:
         outcome_counts["execution_failure"] = len(execution_failures)
+    object_names = sorted(
+        {
+            str(_nested(item, "task", "physical_object"))
+            for item in results
+            if _nested(item, "task", "physical_object") is not None
+        }
+        | {
+            str(item["object_profile"])
+            for item in execution_failures
+            if item.get("object_profile") is not None
+        }
+    )
+    per_object = {}
+    for name in object_names:
+        object_results = [
+            item
+            for item in results
+            if _nested(item, "task", "physical_object") == name
+        ]
+        object_failures = [
+            item for item in execution_failures if item.get("object_profile") == name
+        ]
+        object_attempted = len(object_results) + len(object_failures)
+        object_successes = sum(
+            bool(item.get("transport_success")) for item in object_results
+        )
+        object_outcomes = Counter(classify_trial(item) for item in object_results)
+        if object_failures:
+            object_outcomes["execution_failure"] = len(object_failures)
+        per_object[name] = {
+            "attempted_trials": object_attempted,
+            "successful_trials": object_successes,
+            "transport_success_rate": (
+                object_successes / object_attempted if object_attempted else 0.0
+            ),
+            "transport_success_wilson_95": wilson_interval(
+                object_successes, object_attempted
+            ),
+            "outcome_counts": dict(sorted(object_outcomes.items())),
+        }
+
     return {
         "attempted_trials": attempted,
         "completed_trials": len(results),
@@ -81,6 +123,7 @@ def aggregate_results(results: list[dict], execution_failures: list[dict]) -> di
         "payload_retention_rate": retained / attempted if attempted else 0.0,
         "place_success_rate": placements / attempted if attempted else 0.0,
         "outcome_counts": dict(sorted(outcome_counts.items())),
+        "per_object": per_object,
         "mean_transform_error_m": mean(
             ("coordinate_transforms", "transform_error_m")
         ),
@@ -103,6 +146,7 @@ def aggregate_results(results: list[dict], execution_failures: list[dict]) -> di
 def run_batch(
     *,
     seeds: list[int],
+    object_profiles: list[str],
     output_dir: Path,
     reference_root: Path | None,
     source_zone: str | None,
@@ -114,15 +158,24 @@ def run_batch(
     output_dir.mkdir(parents=True, exist_ok=True)
     results: list[dict] = []
     failures: list[dict] = []
-    for index, seed in enumerate(seeds, start=1):
-        trial_dir = output_dir / f"seed-{seed}"
+    trials = [
+        (object_profile, seed)
+        for object_profile in object_profiles
+        for seed in seeds
+    ]
+    for index, (object_profile, seed) in enumerate(trials, start=1):
+        trial_dir = output_dir / f"{object_profile}-seed-{seed}"
         result_path = trial_dir / "mobile_mjcf_pipeline_result.json"
-        log_path = output_dir / f"seed-{seed}.log"
+        log_path = output_dir / f"{object_profile}-seed-{seed}.log"
         if resume and result_path.is_file():
             result = json.loads(result_path.read_text(encoding="utf-8"))
             result.setdefault("evaluation", {})["resumed"] = True
             results.append(result)
-            print(f"[{index}/{len(seeds)}] seed={seed} resumed", flush=True)
+            print(
+                f"[{index}/{len(trials)}] object={object_profile} "
+                f"seed={seed} resumed",
+                flush=True,
+            )
             continue
 
         command = [
@@ -133,6 +186,8 @@ def run_batch(
             str(trial_dir),
             "--seed",
             str(seed),
+            "--object-profile",
+            object_profile,
             "--navigation-steps",
             str(navigation_steps),
             "--transport-steps",
@@ -145,7 +200,11 @@ def run_batch(
             command.extend(["--source-zone", source_zone])
         if target_zone is not None:
             command.extend(["--target-zone", target_zone])
-        print(f"[{index}/{len(seeds)}] seed={seed} running", flush=True)
+        print(
+            f"[{index}/{len(trials)}] object={object_profile} "
+            f"seed={seed} running",
+            flush=True,
+        )
         started = time.monotonic()
         with log_path.open("w", encoding="utf-8") as log:
             completed = subprocess.run(
@@ -164,7 +223,7 @@ def run_batch(
             }
             results.append(result)
             print(
-                f"[{index}/{len(seeds)}] seed={seed} "
+                f"[{index}/{len(trials)}] object={object_profile} seed={seed} "
                 f"outcome={classify_trial(result)} runtime={runtime_s:.1f}s",
                 flush=True,
             )
@@ -172,13 +231,14 @@ def run_batch(
             failures.append(
                 {
                     "seed": seed,
+                    "object_profile": object_profile,
                     "returncode": completed.returncode,
                     "runtime_s": runtime_s,
                     "log": str(log_path),
                 }
             )
             print(
-                f"[{index}/{len(seeds)}] seed={seed} "
+                f"[{index}/{len(trials)}] object={object_profile} seed={seed} "
                 f"execution_failure={completed.returncode}",
                 flush=True,
             )
@@ -186,6 +246,7 @@ def run_batch(
         summary = aggregate_results(results, failures)
         summary["benchmark"] = {
             "seeds": seeds,
+            "object_profiles": object_profiles,
             "source_zone": source_zone,
             "target_zone": target_zone,
             "navigation_steps": navigation_steps,
@@ -200,6 +261,7 @@ def run_batch(
     summary = aggregate_results(results, failures)
     summary["benchmark"] = {
         "seeds": seeds,
+        "object_profiles": object_profiles,
         "source_zone": source_zone,
         "target_zone": target_zone,
         "navigation_steps": navigation_steps,
@@ -224,6 +286,12 @@ def main() -> None:
     parser.add_argument("--count", type=int, default=10)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--reference-root", type=Path)
+    parser.add_argument(
+        "--object-profiles",
+        nargs="+",
+        choices=sorted(OBJECT_PROFILES),
+        default=["parcel_medium"],
+    )
     parser.add_argument("--source-zone", choices=sorted(SEMANTIC_DOCKS))
     parser.add_argument("--target-zone", choices=sorted(SEMANTIC_DOCKS))
     parser.add_argument("--navigation-steps", type=int, default=40)
@@ -239,6 +307,7 @@ def main() -> None:
     )
     run_batch(
         seeds=seeds,
+        object_profiles=args.object_profiles,
         output_dir=args.output_dir,
         reference_root=args.reference_root,
         source_zone=args.source_zone,

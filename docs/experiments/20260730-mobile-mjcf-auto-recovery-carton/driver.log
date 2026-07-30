@@ -1,0 +1,68 @@
+object=carton_tall seed=20260729 attempt=0 action=baseline outcome=placement_failure
+object=carton_tall seed=20260729 attempt=1 action=slower_delivery_retry outcome=payload_lost
+object=carton_tall seed=20260729 attempt=2 action=raise_grasp_slowest_transport outcome=payload_lost
+{
+  "task_count": 1,
+  "baseline_successes": 0,
+  "recovered_tasks": 0,
+  "final_successes": 0,
+  "final_success_rate": 0.0,
+  "total_attempts": 3,
+  "max_retries": 2,
+  "recovery_scope": "episode-level retry: each attempt rebuilds the same seeded scene; no object attachment or result substitution",
+  "tasks": [
+    {
+      "object_profile": "carton_tall",
+      "seed": 20260729,
+      "recovered": false,
+      "final_success": false,
+      "attempts": [
+        {
+          "attempt_index": 0,
+          "action": {
+            "name": "baseline",
+            "grasp_z_offset_m": 0.0,
+            "grip_preload_m": 0.0,
+            "grip_preload_steps": 1,
+            "transport_steps": 300
+          },
+          "outcome": "placement_failure",
+          "runtime_s": 76.10707649355754,
+          "returncode": 0,
+          "result": "outputs/mobile-mjcf-auto-recovery-carton/carton_tall-seed-20260729/attempt-0/mobile_mjcf_pipeline_result.json",
+          "log": "outputs/mobile-mjcf-auto-recovery-carton/carton_tall-seed-20260729/attempt-0.log"
+        },
+        {
+          "attempt_index": 1,
+          "action": {
+            "name": "slower_delivery_retry",
+            "grasp_z_offset_m": 0.0,
+            "grip_preload_m": 0.0,
+            "grip_preload_steps": 1,
+            "transport_steps": 400
+          },
+          "outcome": "payload_lost",
+          "runtime_s": 71.3591267131269,
+          "returncode": 0,
+          "result": "outputs/mobile-mjcf-auto-recovery-carton/carton_tall-seed-20260729/attempt-1/mobile_mjcf_pipeline_result.json",
+          "log": "outputs/mobile-mjcf-auto-recovery-carton/carton_tall-seed-20260729/attempt-1.log"
+        },
+        {
+          "attempt_index": 2,
+          "action": {
+            "name": "raise_grasp_slowest_transport",
+            "grasp_z_offset_m": 0.005,
+            "grip_preload_m": 0.0,
+            "grip_preload_steps": 1,
+            "transport_steps": 450
+          },
+          "outcome": "payload_lost",
+          "runtime_s": 69.12119187694043,
+          "returncode": 0,
+          "result": "outputs/mobile-mjcf-auto-recovery-carton/carton_tall-seed-20260729/attempt-2/mobile_mjcf_pipeline_result.json",
+          "log": "outputs/mobile-mjcf-auto-recovery-carton/carton_tall-seed-20260729/attempt-2.log"
+        }
+      ]
+    }
+  ]
+}

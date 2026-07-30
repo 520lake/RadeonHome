@@ -228,4 +228,14 @@ across ten seeded starting positions, with a 95% Wilson interval of
 error. This is repeatability evidence for the fixed parcel benchmark, not a
 claim of universal 100% robustness. See
 [the bilingual batch report](mobile_mjcf_batch_evaluation_20260730.md).
+
+Multi-object phase 1 is also implemented with five controlled package
+profiles spanning 25–200 g. The first full-chain smoke evaluation achieved
+3/5: small, medium, and wide parcels succeeded; the tall carton and heavy
+package were grasped and lifted but lost during transport. A bounded,
+failure-aware episode-level retry controller was then implemented and tested.
+Its first tall-carton run classified the changing failure stages and executed
+two distinct recovery actions, but correctly reported final failure rather
+than hiding it. See
+[the multi-object and recovery report](multiobject_recovery_evaluation_20260730.md).
 - [Bilingual evaluation report](evaluation_report_bilingual.md)

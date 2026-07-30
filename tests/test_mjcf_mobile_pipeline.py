@@ -3,6 +3,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 from radeon_home.mjcf_mobile_pipeline import (
+    OBJECT_PROFILES,
     PlanarPose,
     delivery_pose_with_payload_heading,
     docking_pose,
@@ -39,6 +40,18 @@ def test_delivery_pose_preserves_loaded_heading() -> None:
     assert delivery.x == 2.0
     assert delivery.y == -2.0
     assert delivery.yaw == pickup.yaw
+
+
+def test_object_profiles_have_graspable_geometry_and_requested_variety() -> None:
+    assert len(OBJECT_PROFILES) == 5
+    masses = {profile.mass_kg for profile in OBJECT_PROFILES.values()}
+    sizes = {profile.size_xyz_m for profile in OBJECT_PROFILES.values()}
+    assert len(masses) == 5
+    assert len(sizes) == 5
+    for profile in OBJECT_PROFILES.values():
+        assert max(profile.size_xyz_m[:2]) <= 0.06
+        assert profile.mass_kg > 0
+        assert profile.density_kg_m3 > 0
 
 
 def test_prepare_planar_mjcf_preserves_finger_pads(tmp_path: Path) -> None:

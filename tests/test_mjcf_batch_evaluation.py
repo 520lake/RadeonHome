@@ -44,6 +44,7 @@ def test_aggregate_results_uses_nested_mjcf_metrics() -> None:
             "grasp_success": True,
             "payload_lost_during_transport": False,
             "place_success": True,
+            "task": {"physical_object": "parcel_small"},
             "coordinate_transforms": {"transform_error_m": 0.001},
             "navigation": {
                 "pickup_error_m": 0.002,
@@ -60,13 +61,16 @@ def test_aggregate_results_uses_nested_mjcf_metrics() -> None:
             "grasp_success": True,
             "payload_lost_during_transport": True,
             "place_success": False,
+            "task": {"physical_object": "parcel_heavy"},
             "coordinate_transforms": {"transform_error_m": 0.003},
             "navigation": {"pickup_error_m": 0.004},
             "manipulation": {"object_lift_m": 0.14},
             "evaluation": {"runtime_s": 18.0},
         },
     ]
-    summary = aggregate_results(results, [{"seed": 3}])
+    summary = aggregate_results(
+        results, [{"seed": 3, "object_profile": "parcel_heavy"}]
+    )
     assert summary["attempted_trials"] == 3
     assert summary["successful_trials"] == 1
     assert math.isclose(summary["transport_success_rate"], 1 / 3)
@@ -79,3 +83,8 @@ def test_aggregate_results_uses_nested_mjcf_metrics() -> None:
     assert summary["mean_pickup_dock_error_m"] == 0.003
     assert summary["mean_delivery_dock_error_m"] == 0.003
     assert summary["mean_trial_runtime_s"] == 15.0
+    assert summary["per_object"]["parcel_small"]["transport_success_rate"] == 1.0
+    assert summary["per_object"]["parcel_heavy"]["outcome_counts"] == {
+        "execution_failure": 1,
+        "payload_lost": 1,
+    }

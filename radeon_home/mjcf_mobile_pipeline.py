@@ -26,7 +26,6 @@ from .mjcf_reference import UPSTREAM_COMMIT, UPSTREAM_URL, resolve_reference_roo
 from .spatial_tasks import SEMANTIC_DOCKS, build_room_grid, generate_task, plan_transport
 
 
-PICK_OBJECT = "parcel_box"
 PLACE_TARGET = "024_bowl"
 ARM_QPOS = (0.0, -0.3, 0.0, -2.0, 0.0, 1.7, 0.79)
 OPEN = 0.04
@@ -68,6 +67,48 @@ class PlanarPose:
             [0.0, 0.0, 1.0, 0.0],
             [0.0, 0.0, 0.0, 1.0],
         ]
+
+
+@dataclass(frozen=True)
+class PhysicalObjectProfile:
+    """Controlled object geometry and dynamics for multi-object evaluation."""
+
+    name: str
+    size_xyz_m: tuple[float, float, float]
+    mass_kg: float
+    friction: float
+    color_rgba: tuple[float, float, float, float]
+    close_force_n: float = -12.0
+    yaw_deg: float = 0.0
+
+    @property
+    def density_kg_m3(self) -> float:
+        volume = math.prod(self.size_xyz_m)
+        return self.mass_kg / volume
+
+
+OBJECT_PROFILES: dict[str, PhysicalObjectProfile] = {
+    "parcel_small": PhysicalObjectProfile(
+        "parcel_small", (0.035, 0.035, 0.050), 0.025, 2.5, (0.98, 0.72, 0.20, 1.0)
+    ),
+    "parcel_medium": PhysicalObjectProfile(
+        "parcel_medium", (0.045, 0.045, 0.070), 0.040, 3.0, (0.94, 0.48, 0.12, 1.0)
+    ),
+    "parcel_wide": PhysicalObjectProfile(
+        "parcel_wide", (0.060, 0.040, 0.055), 0.090, 2.8, (0.30, 0.65, 0.92, 1.0)
+    ),
+    "carton_tall": PhysicalObjectProfile(
+        "carton_tall", (0.040, 0.040, 0.100), 0.120, 2.7, (0.42, 0.76, 0.40, 1.0)
+    ),
+    "package_heavy": PhysicalObjectProfile(
+        "package_heavy",
+        (0.050, 0.040, 0.060),
+        0.200,
+        3.2,
+        (0.62, 0.43, 0.82, 1.0),
+        close_force_n=-14.0,
+    ),
+}
 
 
 def docking_pose(zone: str) -> PlanarPose:
@@ -242,12 +283,20 @@ class RunRecorder:
 
 
 class PlanarFrankaController:
-    def __init__(self, bundle, recorder: RunRecorder, start_xy: np.ndarray):
+    def __init__(
+        self,
+        bundle,
+        recorder: RunRecorder,
+        start_xy: np.ndarray,
+        *,
+        close_force: float = CLOSE_FORCE,
+    ):
         self.bundle = bundle
         self.robot = bundle["robot"]
         self.scene = bundle["scene"]
         self.recorder = recorder
         self.start_xy = np.asarray(start_xy, dtype=float)
+        self.close_force = close_force
         self.base_indices = [_joint_index(self.robot, name) for name in ("base_x", "base_y", "base_yaw")]
         self.arm_indices = [_joint_index(self.robot, f"joint{i}") for i in range(1, 8)]
         self.finger_indices = [_joint_index(self.robot, name) for name in ("finger_joint1", "finger_joint2")]
@@ -288,7 +337,8 @@ class PlanarFrankaController:
         if self.finger_closed:
             if self.finger_hold_target is None:
                 self.robot.control_dofs_force(
-                    np.array([CLOSE_FORCE, CLOSE_FORCE]), self.finger_indices
+                    np.array([self.close_force, self.close_force]),
+                    self.finger_indices,
                 )
             else:
                 self.robot.control_dofs_position(
@@ -518,6 +568,7 @@ def _build_scene(
     reference_root: Path,
     planar_mjcf: Path,
     task,
+    object_profile: PhysicalObjectProfile,
     output_dir: Path,
 ):
     import genesis as gs
@@ -572,17 +623,26 @@ def _build_scene(
             euler=(0.0, 0.0, math.degrees(frame.yaw)),
         )
 
-    lemon_local = np.array([0.34, -0.08, 0.785])
-    lemon_world = pickup_frame.local_to_world(lemon_local)
-    lemon = scene.add_entity(
+    payload_local = np.array(
+        [0.34, -0.08, 0.75 + object_profile.size_xyz_m[2] / 2.0]
+    )
+    payload_world = pickup_frame.local_to_world(payload_local)
+    payload = scene.add_entity(
         morph=gs.morphs.Box(
-            size=(0.045, 0.045, 0.070),
-            pos=tuple(lemon_world),
-            euler=(0.0, 0.0, math.degrees(pickup_frame.yaw)),
+            size=object_profile.size_xyz_m,
+            pos=tuple(payload_world),
+            euler=(
+                0.0,
+                0.0,
+                math.degrees(pickup_frame.yaw) + object_profile.yaw_deg,
+            ),
             fixed=False,
         ),
-        material=gs.materials.Rigid(rho=250.0, friction=3.0),
-        surface=gs.surfaces.Default(color=(0.94, 0.48, 0.12, 1.0)),
+        material=gs.materials.Rigid(
+            rho=object_profile.density_kg_m3,
+            friction=object_profile.friction,
+        ),
+        surface=gs.surfaces.Default(color=object_profile.color_rgba),
     )
     bowl_local = np.array([0.50, -0.10, 0.75 + assets[PLACE_TARGET].rest_z_offset])
     bowl_world = delivery_frame.local_to_world(bowl_local)
@@ -628,14 +688,14 @@ def _build_scene(
     return {
         "scene": scene,
         "robot": robot,
-        "lemon": lemon,
+        "payload": payload,
         "bowl": bowl,
         "overview": overview,
         "pickup_camera": pickup_camera,
         "delivery_camera": delivery_camera,
         "pickup_frame": pickup_frame,
         "delivery_frame": delivery_frame,
-        "lemon_local": lemon_local,
+        "payload_local": payload_local,
         "bowl_local": bowl_local,
     }
 
@@ -651,16 +711,16 @@ def _contact_summary(robot, obj) -> dict:
     }
 
 
-def _inside_bowl(lemon, bowl, tolerance: float = 0.07) -> tuple[bool, dict]:
-    lemon_pos = _entity_pos(lemon)
+def _inside_bowl(payload, bowl, tolerance: float = 0.07) -> tuple[bool, dict]:
+    payload_pos = _entity_pos(payload)
     bowl_pos = _entity_pos(bowl)
-    lemon_aabb = _entity_aabb(lemon)
+    payload_aabb = _entity_aabb(payload)
     bowl_aabb = _entity_aabb(bowl)
-    horizontal = float(np.linalg.norm(lemon_pos[:2] - bowl_pos[:2]))
-    below_rim = float(lemon_aabb[0, 2]) < float(bowl_aabb[1, 2]) - 0.005
+    horizontal = float(np.linalg.norm(payload_pos[:2] - bowl_pos[:2]))
+    below_rim = float(payload_aabb[0, 2]) < float(bowl_aabb[1, 2]) - 0.005
     return horizontal < tolerance and below_rim, {
         "horizontal_error_m": horizontal,
-        "lemon_bottom_z_m": float(lemon_aabb[0, 2]),
+        "payload_bottom_z_m": float(payload_aabb[0, 2]),
         "bowl_rim_z_m": float(bowl_aabb[1, 2]),
         "below_rim": bool(below_rim),
     }
@@ -681,10 +741,10 @@ def run(args: argparse.Namespace) -> dict:
         _obj_xy_yaw,
         _topdown_quat,
         GraspProfile,
-        GRASP_PROFILES,
     )
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    object_profile = OBJECT_PROFILES[args.object_profile]
     planar_mjcf = prepare_planar_franka_mjcf(
         reference_root, args.output_dir / "generated_assets"
     )
@@ -700,6 +760,7 @@ def run(args: argparse.Namespace) -> dict:
         reference_root=reference_root,
         planar_mjcf=planar_mjcf,
         task=task,
+        object_profile=object_profile,
         output_dir=args.output_dir,
     )
     recorder = RunRecorder(
@@ -711,7 +772,10 @@ def run(args: argparse.Namespace) -> dict:
         enabled=not args.no_video,
     )
     controller = PlanarFrankaController(
-        bundle, recorder, np.asarray(task.start_xy)
+        bundle,
+        recorder,
+        np.asarray(task.start_xy),
+        close_force=object_profile.close_force_n,
     )
     controller.hold(60)
     recorder.capture("start", mode="overview")
@@ -732,27 +796,27 @@ def run(args: argparse.Namespace) -> dict:
     )
     recorder.capture("pickup_dock", mode="pickup")
 
-    lemon = bundle["lemon"]
-    lemon_initial = _entity_pos(lemon)
-    _, object_yaw = _obj_xy_yaw(lemon)
-    profile = (
-        GraspProfile(yaw_offset=0.0, close_force=-12.0, center_align=True)
-        if PICK_OBJECT == "parcel_box"
-        else GRASP_PROFILES[PICK_OBJECT]
+    payload = bundle["payload"]
+    payload_initial = _entity_pos(payload)
+    _, object_yaw = _obj_xy_yaw(payload)
+    profile = GraspProfile(
+        yaw_offset=0.0,
+        close_force=object_profile.close_force_n,
+        center_align=True,
     )
     grasp_quat = _topdown_quat(object_yaw + profile.yaw_offset)
-    grasp_hand_z = _grasp_hand_z(lemon, profile)
+    grasp_hand_z = _grasp_hand_z(payload, profile) + args.grasp_z_offset_m
     pregrasp = np.array(
-        [lemon_initial[0], lemon_initial[1], lemon_initial[2] + PREGRASP_CLEARANCE]
+        [payload_initial[0], payload_initial[1], payload_initial[2] + PREGRASP_CLEARANCE]
     )
-    grasp = np.array([lemon_initial[0], lemon_initial[1], grasp_hand_z])
+    grasp = np.array([payload_initial[0], payload_initial[1], grasp_hand_z])
     phase_metrics = {
         "pregrasp": controller.move_hand(pregrasp, grasp_quat, minimum_steps=100),
         "reach": controller.move_hand(grasp, grasp_quat, minimum_steps=80),
     }
     recorder.capture("reach", mode="pickup")
     controller.close(100)
-    close_contacts = _contact_summary(controller.robot, lemon)
+    close_contacts = _contact_summary(controller.robot, payload)
     recorder.capture("grasp", mode="pickup")
 
     lift = np.array([grasp[0], grasp[1], 1.05])
@@ -770,10 +834,10 @@ def run(args: argparse.Namespace) -> dict:
         "kinematic_object_attachment": False,
     }
     controller.hold(10)
-    lemon_lifted = _entity_pos(lemon)
-    lift_m = float(lemon_lifted[2] - lemon_initial[2])
+    payload_lifted = _entity_pos(payload)
+    lift_m = float(payload_lifted[2] - payload_initial[2])
     hand_payload_distance = float(
-        np.linalg.norm(lemon_lifted - _entity_pos(controller.hand))
+        np.linalg.norm(payload_lifted - _entity_pos(controller.hand))
     )
     grasp_success = lift_m >= 0.10 and hand_payload_distance <= 0.18
     recorder.capture("physical_lift", mode="pickup")
@@ -782,7 +846,7 @@ def run(args: argparse.Namespace) -> dict:
     payload_distance_after_retract = hand_payload_distance
     if not payload_lost:
         # A lateral retract was tested and rejected: despite a slow trajectory,
-        # the smooth lemon slipped during the 16 cm cross-gripper motion.  The
+        # the smooth payload slipped during the 16 cm cross-gripper motion.  The
         # already verified lift pose is compact enough for the inflated route,
         # so retain it and let contacts settle before moving the base.
         carry = _entity_pos(controller.hand)
@@ -794,7 +858,7 @@ def run(args: argparse.Namespace) -> dict:
             "strategy": "retain_verified_lift_pose",
         }
         payload_distance_after_retract = float(
-            np.linalg.norm(_entity_pos(lemon) - _entity_pos(controller.hand))
+            np.linalg.norm(_entity_pos(payload) - _entity_pos(controller.hand))
         )
         payload_lost = payload_distance_after_retract > 0.18
         recorder.capture("verified_carry_pose", mode="pickup")
@@ -809,7 +873,7 @@ def run(args: argparse.Namespace) -> dict:
             plan.delivery_path,
             final_yaw=bundle["delivery_frame"].yaw,
             steps_per_cell=args.transport_steps,
-            payload=lemon,
+            payload=payload,
         )
         measured_delivery = controller.measured_base_pose()
         delivery_error = float(
@@ -821,7 +885,7 @@ def run(args: argparse.Namespace) -> dict:
             )
         )
         payload_distance_after_transport = float(
-            np.linalg.norm(_entity_pos(lemon) - _entity_pos(controller.hand))
+            np.linalg.norm(_entity_pos(payload) - _entity_pos(controller.hand))
         )
         payload_lost = payload_distance_after_transport > 0.18
         recorder.capture("delivery_dock", mode="delivery")
@@ -848,20 +912,29 @@ def run(args: argparse.Namespace) -> dict:
             retreat, grasp_quat, minimum_steps=80
         )
         controller.hold(80)
-        place_success, placement_metrics = _inside_bowl(lemon, bowl)
+        place_success, placement_metrics = _inside_bowl(payload, bowl)
         recorder.capture("released_and_settled", mode="delivery")
 
     pickup_predicted = np.asarray(
-        pickup_target.local_to_world(bundle["lemon_local"]), dtype=float
+        pickup_target.local_to_world(bundle["payload_local"]), dtype=float
     )
-    transform_error = float(np.linalg.norm(pickup_predicted - lemon_initial))
+    transform_error = float(np.linalg.norm(pickup_predicted - payload_initial))
     result = {
         "backend": "gpu",
         "seed": args.seed,
         "pipeline": "single_scene_planar_mjcf_physical_contact",
         "task": {
             "semantic_object_id": task.object_id,
-            "physical_object": PICK_OBJECT,
+            "physical_object": object_profile.name,
+            "physical_object_profile": {
+                "size_xyz_m": object_profile.size_xyz_m,
+                "mass_kg": object_profile.mass_kg,
+                "density_kg_m3": object_profile.density_kg_m3,
+                "friction": object_profile.friction,
+                "close_force_n": object_profile.close_force_n,
+                "yaw_deg": object_profile.yaw_deg,
+                "grasp_z_offset_m": args.grasp_z_offset_m,
+            },
             "source_zone": task.source_zone,
             "target_zone": task.target_zone,
             "start_xy": task.start_xy,
@@ -870,9 +943,9 @@ def run(args: argparse.Namespace) -> dict:
         "coordinate_transforms": {
             "pickup_T_room_from_mjcf": pickup_target.matrix(),
             "delivery_T_room_from_mjcf": bundle["delivery_frame"].matrix(),
-            "pickup_local_object_xyz": bundle["lemon_local"].tolist(),
+            "pickup_local_object_xyz": bundle["payload_local"].tolist(),
             "pickup_predicted_world_xyz": pickup_predicted.tolist(),
-            "pickup_actual_world_xyz": lemon_initial.tolist(),
+            "pickup_actual_world_xyz": payload_initial.tolist(),
             "transform_error_m": transform_error,
         },
         "navigation": {
@@ -897,8 +970,8 @@ def run(args: argparse.Namespace) -> dict:
         "manipulation": {
             "robot_asset": "official_franka_mjcf_with_generated_planar_root",
             "close_contacts": close_contacts,
-            "initial_object_xyz": lemon_initial.tolist(),
-            "lifted_object_xyz": lemon_lifted.tolist(),
+            "initial_object_xyz": payload_initial.tolist(),
+            "lifted_object_xyz": payload_lifted.tolist(),
             "object_lift_m": lift_m,
             "hand_payload_distance_after_lift_m": hand_payload_distance,
             "hand_payload_distance_after_retract_m": payload_distance_after_retract,
@@ -959,6 +1032,11 @@ def main() -> None:
     parser.add_argument("--reference-root", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=20260729)
+    parser.add_argument(
+        "--object-profile",
+        choices=sorted(OBJECT_PROFILES),
+        default="parcel_medium",
+    )
     parser.add_argument("--source-zone", choices=sorted(SEMANTIC_DOCKS))
     parser.add_argument("--target-zone", choices=sorted(SEMANTIC_DOCKS))
     parser.add_argument("--navigation-steps", type=int, default=30)
@@ -976,6 +1054,12 @@ def main() -> None:
         help="Per-finger position preload applied after force-contact closure",
     )
     parser.add_argument("--grip-preload-steps", type=int, default=1)
+    parser.add_argument(
+        "--grasp-z-offset-m",
+        type=float,
+        default=0.0,
+        help="Adjustment applied to the geometry-derived hand grasp height.",
+    )
     args = parser.parse_args()
     run(args)
 
