@@ -1,0 +1,16 @@
+{
+  "provenance": "Rendered directly from this Genesis simulation run",
+  "synthetic_or_reconstructed": false,
+  "seed": 20260729,
+  "backend": "gpu",
+  "key_frames": [
+    "01_pickup_dock.png",
+    "02_pregrasp.png",
+    "03_gripper_closed.png",
+    "04_first_lift.png",
+    "05_retry_lift.png"
+  ],
+  "full_run_video": "mobile_grasp.mp4",
+  "final_frame": "mobile_grasp_final.png",
+  "structured_result": "mobile_grasp_result.json"
+}

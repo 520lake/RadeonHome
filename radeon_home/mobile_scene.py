@@ -53,6 +53,31 @@ def _prepare_mobile_urdf(output_dir: Path) -> Path:
     mesh_root = source.parent / "meshes"
     tree = ET.parse(source)
     root = tree.getroot()
+    # The upstream mobile wrapper represents the planar base with empty
+    # intermediate links. Genesis' legacy parser otherwise assigns gs.EPS mass
+    # to those movable bodies, which makes the constrained chain numerically
+    # fragile when the arm accelerates while holding a payload.
+    for link_name in ("basex", "basey", "basez", "base"):
+        link = root.find(f"./link[@name='{link_name}']")
+        if link is None or link.find("inertial") is not None:
+            continue
+        inertial = ET.SubElement(link, "inertial")
+        ET.SubElement(inertial, "origin", {"xyz": "0 0 0", "rpy": "0 0 0"})
+        mass = "20.0" if link_name == "base" else "1.0"
+        ET.SubElement(inertial, "mass", {"value": mass})
+        inertia = "0.25" if link_name == "base" else "0.01"
+        ET.SubElement(
+            inertial,
+            "inertia",
+            {
+                "ixx": inertia,
+                "ixy": "0",
+                "ixz": "0",
+                "iyy": inertia,
+                "iyz": "0",
+                "izz": inertia,
+            },
+        )
     for joint in root.findall("joint"):
         if joint.attrib.get("type") != "fixed":
             dynamics = joint.find("dynamics")
@@ -70,6 +95,52 @@ def _prepare_mobile_urdf(output_dir: Path) -> Path:
             if limit is not None:
                 limit.attrib["lower"] = "-3.2"
                 limit.attrib["upper"] = "3.2"
+    # Port the five fingertip collision pads from Genesis'
+    # xml/franka_emika_panda/hand.xml into the mobile URDF. MJCF box sizes are
+    # half-extents, so the URDF sizes below are doubled. The official visual
+    # meshes remain unchanged.
+    official_pad_boxes = (
+        ("0 0.0055 0.0445", "0.017 0.008 0.017"),
+        ("0.0055 0.002 0.05", "0.006 0.004 0.006"),
+        ("-0.0055 0.002 0.05", "0.006 0.004 0.006"),
+        ("0.0055 0.002 0.0395", "0.006 0.004 0.007"),
+        ("-0.0055 0.002 0.0395", "0.006 0.004 0.007"),
+    )
+    for link_name, yaw in (
+        ("panda_leftfinger", "0"),
+        ("panda_rightfinger", "3.14159265359"),
+    ):
+        link = root.find(f"./link[@name='{link_name}']")
+        if link is None:
+            continue
+        for collision in link.findall("collision"):
+            link.remove(collision)
+        for xyz, size in official_pad_boxes:
+            collision = ET.SubElement(link, "collision")
+            ET.SubElement(
+                collision,
+                "origin",
+                {"xyz": xyz, "rpy": f"0 0 {yaw}"},
+            )
+            geometry = ET.SubElement(collision, "geometry")
+            ET.SubElement(geometry, "box", {"size": size})
+        inertial = link.find("inertial")
+        if inertial is not None:
+            mass = inertial.find("mass")
+            inertia = inertial.find("inertia")
+            if mass is not None:
+                mass.attrib["value"] = "0.015"
+            if inertia is not None:
+                inertia.attrib.update(
+                    {
+                        "ixx": "2.375e-6",
+                        "ixy": "0",
+                        "ixz": "0",
+                        "iyy": "2.375e-6",
+                        "iyz": "0",
+                        "izz": "7.5e-7",
+                    }
+                )
     for mesh in root.findall(".//mesh"):
         filename = mesh.attrib.get("filename", "")
         if filename.startswith("package://meshes/"):
@@ -77,7 +148,7 @@ def _prepare_mobile_urdf(output_dir: Path) -> Path:
                 mesh_root / filename.removeprefix("package://meshes/")
             )
     output_dir.mkdir(parents=True, exist_ok=True)
-    destination = output_dir / "panda_slider_mobile_genesis12.urdf"
+    destination = output_dir / "panda_slider_mobile_official_pads.urdf"
     tree.write(destination, encoding="utf-8", xml_declaration=True)
     return destination
 
@@ -175,8 +246,8 @@ def run_navigation(*, output_dir: Path, steps_per_segment: int = 60) -> dict:
     kv[arm_indices] = np.array([450, 450, 350, 350, 200, 200, 200])
     force_min[arm_indices] = np.array([-87, -87, -87, -87, -12, -12, -12])
     force_max[arm_indices] = np.array([87, 87, 87, 87, 12, 12, 12])
-    kp[finger_indices] = 100.0
-    kv[finger_indices] = 10.0
+    kp[finger_indices] = 800.0
+    kv[finger_indices] = 80.0
     force_min[finger_indices] = -100.0
     force_max[finger_indices] = 100.0
     robot.set_dofs_kp(kp)

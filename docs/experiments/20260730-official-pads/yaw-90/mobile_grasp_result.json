@@ -1,0 +1,491 @@
+{
+  "backend": "gpu",
+  "seed": 20260729,
+  "object_id": "trash",
+  "source_zone": "bedside_table",
+  "target_zone": "trash_bin",
+  "start_xy": [
+    0.5,
+    2.25
+  ],
+  "dock_target_xy": [
+    2.0,
+    1.75
+  ],
+  "dock_error_m": 0.0027400939876631473,
+  "object_before_xyz": [
+    1.9995059967041016,
+    2.430584669113159,
+    0.8025504350662231
+  ],
+  "object_after_xyz": [
+    1.980872631072998,
+    2.411456823348999,
+    0.8035323023796082
+  ],
+  "object_lift_m": 1.7642974853515625e-05,
+  "retry_count": 1,
+  "grasp_yaw_deg": 90.0,
+  "grasp_z_offset_m": 0.0,
+  "phase_metrics": {
+    "pregrasp": {
+      "commanded_tcp_xyz": [
+        1.9995059967041016,
+        2.430584669113159,
+        0.9825504422187805
+      ],
+      "measured_tcp_xyz": [
+        2.002189903015271,
+        2.43421559746936,
+        0.9678704166412353
+      ],
+      "tcp_error_m": 0.015358715596441605
+    },
+    "descend": {
+      "commanded_tcp_xyz": [
+        1.9995059967041016,
+        2.430584669113159,
+        0.8025504350662231
+      ],
+      "measured_tcp_xyz": [
+        1.9995553488917648,
+        2.430830749992281,
+        0.7972815699577331
+      ],
+      "tcp_error_m": 0.005274839425893448,
+      "trajectory": "cartesian_linear"
+    },
+    "preclose_observation_1": {
+      "object_xyz": [
+        2.0040433406829834,
+        2.4350173473358154,
+        0.8035147190093994
+      ],
+      "corrected_tcp_target_xyz": [
+        2.0040433406829834,
+        2.4350173473358154,
+        0.8035147190093994
+      ],
+      "correction_distance_m": 0.008747674818786045
+    },
+    "recenter_before_close_1": {
+      "commanded_tcp_xyz": [
+        2.0040433406829834,
+        2.4350173473358154,
+        0.8035147190093994
+      ],
+      "measured_tcp_xyz": [
+        2.0040917706321926,
+        2.4349396643824877,
+        0.7981895942687989
+      ],
+      "tcp_error_m": 0.005325911528008524,
+      "trajectory": "cartesian_linear"
+    },
+    "preclose_observation_2": {
+      "object_xyz": [
+        2.0040433406829834,
+        2.4350173473358154,
+        0.8035147190093994
+      ],
+      "corrected_tcp_target_xyz": [
+        2.0040433406829834,
+        2.4350173473358154,
+        0.8035147190093994
+      ],
+      "correction_distance_m": 0.005325911528008524
+    },
+    "recenter_before_close_2": {
+      "commanded_tcp_xyz": [
+        2.0040433406829834,
+        2.4350173473358154,
+        0.8035147190093994
+      ],
+      "measured_tcp_xyz": [
+        2.0040814969800413,
+        2.434973012290895,
+        0.798188759803772
+      ],
+      "tcp_error_m": 0.005326280405613329,
+      "trajectory": "cartesian_linear"
+    },
+    "close": {
+      "commanded_tcp_xyz": [
+        2.0040433406829834,
+        2.4350173473358154,
+        0.8035147190093994
+      ],
+      "measured_tcp_xyz": [
+        2.0041183666810394,
+        2.4349180243462323,
+        0.792847571849823
+      ],
+      "settle_steps": 180,
+      "object_tcp_distance_m": 0.016473231698982193,
+      "contact_count": 8,
+      "contact_positions_xyz": [
+        [
+          1.9981400966644287,
+          2.440802574157715,
+          0.7863022685050964
+        ],
+        [
+          1.998140811920166,
+          2.440803289413452,
+          0.7863023281097412
+        ],
+        [
+          2.0023791790008545,
+          2.4365577697753906,
+          0.7864058613777161
+        ],
+        [
+          2.0023794174194336,
+          2.4365577697753906,
+          0.7864059209823608
+        ],
+        [
+          2.005911350250244,
+          2.4330201148986816,
+          0.7864924073219299
+        ],
+        [
+          2.005911350250244,
+          2.4330198764801025,
+          0.7864925265312195
+        ],
+        [
+          2.0101499557495117,
+          2.428774118423462,
+          0.7865961790084839
+        ],
+        [
+          2.010150194168091,
+          2.4287750720977783,
+          0.7865961790084839
+        ]
+      ],
+      "contact_force_norms_n": [
+        0.00030938428244553506,
+        0.00030393822817131877,
+        0.00024771378957666457,
+        0.0002424616104690358,
+        0.00019339859136380255,
+        0.00019835519196931273,
+        0.000144677484058775,
+        0.000140495685627684
+      ],
+      "contact_link_pairs": [
+        {
+          "link_a": "box_baselink",
+          "link_b": "panda_rightfinger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "panda_leftfinger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "panda_rightfinger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "panda_leftfinger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "panda_leftfinger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "panda_rightfinger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "panda_rightfinger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "panda_leftfinger"
+        }
+      ],
+      "finger_qpos_m": [
+        1.6001030189727317e-06,
+        -5.975930434942711e-07
+      ],
+      "finger_link_positions_xyz": {
+        "panda_leftfinger": [
+          2.0040221214294434,
+          2.4359614849090576,
+          0.839435875415802
+        ],
+        "panda_rightfinger": [
+          2.004021406173706,
+          2.4359607696533203,
+          0.839435875415802
+        ]
+      },
+      "object_position_xyz": [
+        1.9953868389129639,
+        2.425889730453491,
+        0.8035067319869995
+      ],
+      "bilateral_contact_detected": true,
+      "bilateral_contact_step": 11,
+      "held_finger_qpos_m": [
+        0.018847545608878136,
+        0.019133269786834717
+      ],
+      "hold_target_qpos_m": [
+        0.0,
+        0.0
+      ],
+      "preload_force_n": 0.0031050913967192173
+    },
+    "lift_1": {
+      "commanded_tcp_xyz": [
+        2.0040433406829834,
+        2.4350173473358154,
+        0.8635147190093995
+      ],
+      "measured_tcp_xyz": [
+        2.004047199189663,
+        2.43563697014004,
+        0.8582866277694703
+      ],
+      "tcp_error_m": 0.005264682831910496,
+      "trajectory": "cartesian_linear"
+    },
+    "lift_2": {
+      "commanded_tcp_xyz": [
+        2.0040433406829834,
+        2.4350173473358154,
+        0.9235147190093994
+      ],
+      "measured_tcp_xyz": [
+        2.0040178070887924,
+        2.4364163580909373,
+        0.9184416151046753
+      ],
+      "tcp_error_m": 0.005262534207537877,
+      "trajectory": "cartesian_linear"
+    },
+    "lift_3": {
+      "commanded_tcp_xyz": [
+        2.0040433406829834,
+        2.4350173473358154,
+        0.9835147190093994
+      ],
+      "measured_tcp_xyz": [
+        2.0041646239198743,
+        2.430479756243527,
+        0.9721098155975342
+      ],
+      "tcp_error_m": 0.012275026043896617,
+      "trajectory": "cartesian_linear"
+    },
+    "lift_4": {
+      "commanded_tcp_xyz": [
+        2.0040433406829834,
+        2.4350173473358154,
+        1.0435147190093994
+      ],
+      "measured_tcp_xyz": [
+        2.200109412908554,
+        2.27310557359457,
+        1.0988876714706421
+      ],
+      "tcp_error_m": 0.2602373743686211,
+      "trajectory": "cartesian_linear"
+    },
+    "retry_retreat": {
+      "commanded_tcp_xyz": [
+        1.9995059967041016,
+        2.430584669113159,
+        0.9825504422187805
+      ],
+      "measured_tcp_xyz": [
+        2.0110004716441034,
+        2.427880783099681,
+        0.979105194568634
+      ],
+      "tcp_error_m": 0.012300556291934677
+    },
+    "retry_pregrasp": {
+      "commanded_tcp_xyz": [
+        1.9926613569259644,
+        2.4234204292297363,
+        0.9835146594047546
+      ],
+      "measured_tcp_xyz": [
+        1.9935174041967838,
+        2.4261116682328283,
+        0.9784294996261597
+      ],
+      "tcp_error_m": 0.005816737425351127
+    },
+    "retry_descend": {
+      "commanded_tcp_xyz": [
+        1.9926613569259644,
+        2.4234204292297363,
+        0.8035146594047546
+      ],
+      "measured_tcp_xyz": [
+        1.992613409012556,
+        2.4237913489229976,
+        0.7983838262557983
+      ],
+      "tcp_error_m": 0.005144446444825584,
+      "trajectory": "cartesian_linear"
+    },
+    "retry_close": {
+      "commanded_tcp_xyz": [
+        1.9926613569259644,
+        2.4234204292297363,
+        0.8035146594047546
+      ],
+      "measured_tcp_xyz": [
+        1.9926361649483442,
+        2.4236091558784247,
+        0.7932415742874146
+      ],
+      "settle_steps": 200,
+      "object_tcp_distance_m": 0.01626739356956296,
+      "contact_count": 2,
+      "contact_positions_xyz": [
+        [
+          1.9866453409194946,
+          2.4294791221618652,
+          0.7866945266723633
+        ],
+        [
+          1.9866455793380737,
+          2.4294791221618652,
+          0.7866944074630737
+        ]
+      ],
+      "contact_force_norms_n": [
+        3.588066465454176e-05,
+        3.12012925860472e-05
+      ],
+      "contact_link_pairs": [
+        {
+          "link_a": "box_baselink",
+          "link_b": "panda_rightfinger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "panda_leftfinger"
+        }
+      ],
+      "finger_qpos_m": [
+        1.1409554190322524e-06,
+        -4.2745250539155677e-07
+      ],
+      "finger_link_positions_xyz": {
+        "panda_leftfinger": [
+          1.9924991130828857,
+          2.4246249198913574,
+          0.8398303389549255
+        ],
+        "panda_rightfinger": [
+          1.9924986362457275,
+          2.424624443054199,
+          0.8398303389549255
+        ]
+      },
+      "object_position_xyz": [
+        1.983705759048462,
+        2.414701461791992,
+        0.803514301776886
+      ],
+      "bilateral_contact_detected": true,
+      "bilateral_contact_step": 13,
+      "held_finger_qpos_m": [
+        0.005813080817461014,
+        0.006110022775828838
+      ],
+      "hold_target_qpos_m": [
+        0.0,
+        0.0
+      ],
+      "preload_force_n": 3.0207045710994862e-05
+    },
+    "retry_lift_1": {
+      "commanded_tcp_xyz": [
+        1.9926613569259644,
+        2.4234204292297363,
+        0.8535146594047547
+      ],
+      "measured_tcp_xyz": [
+        1.9926363274492322,
+        2.4238312222585083,
+        0.8484775567054749
+      ],
+      "tcp_error_m": 0.005053887710494286,
+      "trajectory": "cartesian_linear"
+    },
+    "retry_lift_2": {
+      "commanded_tcp_xyz": [
+        1.9926613569259644,
+        2.4234204292297363,
+        0.9035146594047546
+      ],
+      "measured_tcp_xyz": [
+        1.992570204237476,
+        2.424468706261367,
+        0.8986089572906494
+      ],
+      "tcp_error_m": 0.005017280815342033,
+      "trajectory": "cartesian_linear"
+    },
+    "retry_lift_3": {
+      "commanded_tcp_xyz": [
+        1.9926613569259644,
+        2.4234204292297363,
+        0.9535146594047547
+      ],
+      "measured_tcp_xyz": [
+        1.99251730832085,
+        2.4251673329770567,
+        0.9487564439773559
+      ],
+      "tcp_error_m": 0.005070802377984432,
+      "trajectory": "cartesian_linear"
+    },
+    "retry_lift_4": {
+      "commanded_tcp_xyz": [
+        1.9926613569259644,
+        2.4234204292297363,
+        1.0035146594047546
+      ],
+      "measured_tcp_xyz": [
+        2.004035556264222,
+        2.4136698153167964,
+        0.9620617475509643
+      ],
+      "tcp_error_m": 0.044077100442562495,
+      "trajectory": "cartesian_linear"
+    }
+  },
+  "grasp_success": false,
+  "place_success": false,
+  "transport_success": false,
+  "terminated_reason": "grasp_not_verified",
+  "artifacts": {
+    "provenance": "Rendered directly from this Genesis simulation run",
+    "synthetic_or_reconstructed": false,
+    "seed": 20260729,
+    "backend": "gpu",
+    "key_frames": [
+      "01_pickup_dock.png",
+      "02_pregrasp.png",
+      "03_gripper_closed.png",
+      "04_first_lift.png",
+      "05_retry_lift.png"
+    ],
+    "full_run_video": "mobile_grasp.mp4",
+    "final_frame": "mobile_grasp_final.png",
+    "structured_result": "mobile_grasp_result.json"
+  }
+}

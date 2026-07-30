@@ -1,0 +1,20 @@
+{
+  "provenance": "Rendered directly from one continuous Genesis simulation state",
+  "synthetic_or_reconstructed": false,
+  "key_frames": [
+    "00_start.png",
+    "01_pickup_dock.png",
+    "02_reach.png",
+    "03_grasp.png",
+    "04_physical_lift.png",
+    "05_verified_carry_pose.png",
+    "06_delivery_dock.png",
+    "07_above_target.png",
+    "08_released_and_settled.png"
+  ],
+  "full_run_video": "mobile_mjcf_pipeline.mp4",
+  "structured_result": "mobile_mjcf_pipeline_result.json",
+  "generated_robot_asset": "generated_assets/panda_planar_official_gripper.xml",
+  "upstream_credit": "https://github.com/wangxunx/franka_fruit_pick_demo",
+  "upstream_commit": "64ae838"
+}

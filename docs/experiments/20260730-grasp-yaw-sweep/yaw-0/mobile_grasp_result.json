@@ -1,0 +1,266 @@
+{
+  "backend": "gpu",
+  "seed": 20260729,
+  "object_id": "trash",
+  "source_zone": "bedside_table",
+  "target_zone": "trash_bin",
+  "start_xy": [
+    0.5,
+    2.25
+  ],
+  "dock_target_xy": [
+    2.0,
+    1.75
+  ],
+  "dock_error_m": 0.0028502657939568216,
+  "object_before_xyz": [
+    2.0004055500030518,
+    2.4231655597686768,
+    0.8247829675674438
+  ],
+  "object_after_xyz": [
+    1.8021397590637207,
+    2.21419095993042,
+    0.012036380358040333
+  ],
+  "object_lift_m": -0.7949954867362976,
+  "retry_count": 1,
+  "grasp_yaw_deg": 0.0,
+  "phase_metrics": {
+    "pregrasp": {
+      "commanded_tcp_xyz": [
+        2.0004055500030518,
+        2.4231655597686768,
+        1.0047829151153564
+      ],
+      "measured_tcp_xyz": [
+        1.9816866345554591,
+        2.41824400369497,
+        0.9862831707000732
+      ],
+      "tcp_error_m": 0.026774242345051776
+    },
+    "descend": {
+      "commanded_tcp_xyz": [
+        2.0004055500030518,
+        2.4231655597686768,
+        0.8247829675674438
+      ],
+      "measured_tcp_xyz": [
+        2.0006976155270824,
+        2.4226619736663997,
+        0.8207731828689575
+      ],
+      "tcp_error_m": 0.004051823609308417,
+      "trajectory": "cartesian_linear"
+    },
+    "close": {
+      "commanded_tcp_xyz": [
+        2.0004055500030518,
+        2.4231655597686768,
+        0.8247829675674438
+      ],
+      "measured_tcp_xyz": [
+        2.001274821468629,
+        2.4223128797113898,
+        0.816907901763916
+      ],
+      "settle_steps": 180,
+      "object_tcp_distance_m": 0.008718384224944338,
+      "finger_qpos_m": [
+        -0.0008251767721958458,
+        -0.0008484586724080145
+      ]
+    },
+    "lift_1": {
+      "commanded_tcp_xyz": [
+        2.0004055500030518,
+        2.4231655597686768,
+        0.8847829675674439
+      ],
+      "measured_tcp_xyz": [
+        2.0012035810165107,
+        2.4234986752159893,
+        0.8805711879730225
+      ],
+      "tcp_error_m": 0.0042996403049168335,
+      "trajectory": "cartesian_linear"
+    },
+    "lift_2": {
+      "commanded_tcp_xyz": [
+        2.0004055500030518,
+        2.4231655597686768,
+        0.9447829675674438
+      ],
+      "measured_tcp_xyz": [
+        2.0015758262597956,
+        2.424334391821176,
+        0.9405891494750976
+      ],
+      "tcp_error_m": 0.0045081953236010205,
+      "trajectory": "cartesian_linear"
+    },
+    "lift_3": {
+      "commanded_tcp_xyz": [
+        2.0004055500030518,
+        2.4231655597686768,
+        1.0047829675674438
+      ],
+      "measured_tcp_xyz": [
+        2.004926245409995,
+        2.4135025354251267,
+        0.9873843660354614
+      ],
+      "tcp_error_m": 0.020408872131871942,
+      "trajectory": "cartesian_linear"
+    },
+    "lift_4": {
+      "commanded_tcp_xyz": [
+        2.0004055500030518,
+        2.4231655597686768,
+        1.0647829675674438
+      ],
+      "measured_tcp_xyz": [
+        1.8297182120084763,
+        2.3027655583024025,
+        1.1259246292114258
+      ],
+      "tcp_error_m": 0.2176433561892953,
+      "trajectory": "cartesian_linear"
+    },
+    "retry_retreat": {
+      "commanded_tcp_xyz": [
+        2.0004055500030518,
+        2.4231655597686768,
+        1.0047829151153564
+      ],
+      "measured_tcp_xyz": [
+        2.0120575448870657,
+        2.423784307979047,
+        0.9765459003448487
+      ],
+      "tcp_error_m": 0.030552918637583498
+    },
+    "retry_pregrasp": {
+      "commanded_tcp_xyz": [
+        1.9865570068359375,
+        2.3997108936309814,
+        0.9870318698883056
+      ],
+      "measured_tcp_xyz": [
+        1.9878508473122491,
+        2.4036755808144807,
+        0.9824814443588257
+      ],
+      "tcp_error_m": 0.006172450092182893
+    },
+    "retry_descend": {
+      "commanded_tcp_xyz": [
+        1.9865570068359375,
+        2.3997108936309814,
+        0.8070318698883057
+      ],
+      "measured_tcp_xyz": [
+        1.9721320876977406,
+        2.3909072645753624,
+        0.799507459640503
+      ],
+      "tcp_error_m": 0.018498619577408927,
+      "trajectory": "cartesian_linear"
+    },
+    "retry_close": {
+      "commanded_tcp_xyz": [
+        1.9865570068359375,
+        2.3997108936309814,
+        0.8070318698883057
+      ],
+      "measured_tcp_xyz": [
+        1.9706650853515604,
+        2.382741523772478,
+        0.7948541398048401
+      ],
+      "settle_steps": 200,
+      "object_tcp_distance_m": 0.8182992867387862,
+      "finger_qpos_m": [
+        -0.0010147184366360307,
+        -0.0010123157408088446
+      ]
+    },
+    "retry_lift_1": {
+      "commanded_tcp_xyz": [
+        1.9865570068359375,
+        2.3997108936309814,
+        0.8570318698883057
+      ],
+      "measured_tcp_xyz": [
+        1.986897580723744,
+        2.400173119299114,
+        0.8522437505722046
+      ],
+      "tcp_error_m": 0.004822419488862067,
+      "trajectory": "cartesian_linear"
+    },
+    "retry_lift_2": {
+      "commanded_tcp_xyz": [
+        1.9865570068359375,
+        2.3997108936309814,
+        0.9070318698883056
+      ],
+      "measured_tcp_xyz": [
+        1.9869109563337406,
+        2.400611367408186,
+        0.9023913383483887
+      ],
+      "tcp_error_m": 0.004740323432361164,
+      "trajectory": "cartesian_linear"
+    },
+    "retry_lift_3": {
+      "commanded_tcp_xyz": [
+        1.9865570068359375,
+        2.3997108936309814,
+        0.9570318698883057
+      ],
+      "measured_tcp_xyz": [
+        1.9870061792366323,
+        2.401275632265955,
+        0.9525591411590576
+      ],
+      "tcp_error_m": 0.004759775743327265,
+      "trajectory": "cartesian_linear"
+    },
+    "retry_lift_4": {
+      "commanded_tcp_xyz": [
+        1.9865570068359375,
+        2.3997108936309814,
+        1.0070318698883056
+      ],
+      "measured_tcp_xyz": [
+        1.9865394280059263,
+        2.398900934614241,
+        0.9981025366783143
+      ],
+      "tcp_error_m": 0.008966009937487139,
+      "trajectory": "cartesian_linear"
+    }
+  },
+  "grasp_success": false,
+  "place_success": false,
+  "transport_success": false,
+  "terminated_reason": "grasp_not_verified",
+  "artifacts": {
+    "provenance": "Rendered directly from this Genesis simulation run",
+    "synthetic_or_reconstructed": false,
+    "seed": 20260729,
+    "backend": "gpu",
+    "key_frames": [
+      "01_pickup_dock.png",
+      "02_pregrasp.png",
+      "03_gripper_closed.png",
+      "04_first_lift.png",
+      "05_retry_lift.png"
+    ],
+    "full_run_video": "mobile_grasp.mp4",
+    "final_frame": "mobile_grasp_final.png",
+    "structured_result": "mobile_grasp_result.json"
+  }
+}

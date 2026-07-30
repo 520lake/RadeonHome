@@ -1,0 +1,26 @@
+{
+  "backend": "gpu",
+  "seed": 20260729,
+  "robot_asset": "official_franka_mjcf",
+  "pick_object": "014_lemon",
+  "place_target": "024_bowl",
+  "initial_object_xyz": [
+    0.3400000035762787,
+    -0.07999999821186066,
+    0.7765085101127625
+  ],
+  "final_object_xyz": [
+    0.5118950605392456,
+    -0.1057223230600357,
+    0.7819624543190002
+  ],
+  "success": true,
+  "recorded_control_steps": 804,
+  "recorded_video_frames": 100,
+  "video_stride": 8,
+  "upstream": {
+    "url": "https://github.com/wangxunx/franka_fruit_pick_demo",
+    "tested_commit": "64ae838",
+    "local_root": "/persistent/projects/reference-franka"
+  }
+}

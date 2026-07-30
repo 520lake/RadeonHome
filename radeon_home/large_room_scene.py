@@ -117,7 +117,7 @@ def _build_large_room(
                 pos=(x, object_y, pos[2] + size[2] / 2 + 0.045),
                 color=(0.94, 0.36, 0.12, 1.0),
                 fixed=False,
-                friction=2.5,
+                friction=5.0,
             )
 
     mobile_urdf = _prepare_mobile_urdf(generated_asset_dir)
@@ -126,7 +126,10 @@ def _build_large_room(
             file=str(mobile_urdf),
             pos=(start_xy[0], start_xy[1], 0.30),
             fixed=True,
-        )
+        ),
+        # Higher contact friction at the finger/object interface reduces
+        # payload slip without introducing a kinematic grasp constraint.
+        material=gs.materials.Rigid(friction=5.0),
     )
     camera = scene.add_camera(
         res=(1280, 720),
@@ -173,8 +176,8 @@ def _configure_robot(robot):
     kv[arm_indices] = np.array([450, 450, 350, 350, 200, 200, 200])
     force_min[arm_indices] = np.array([-87, -87, -87, -87, -12, -12, -12])
     force_max[arm_indices] = np.array([87, 87, 87, 87, 12, 12, 12])
-    kp[finger_indices] = 100.0
-    kv[finger_indices] = 10.0
+    kp[finger_indices] = 800.0
+    kv[finger_indices] = 80.0
     robot.set_dofs_kp(kp)
     robot.set_dofs_kv(kv)
     robot.set_dofs_force_range(force_min, force_max)

@@ -1,0 +1,18 @@
+{
+  "provenance": "Rendered directly from this Genesis simulation run",
+  "synthetic_or_reconstructed": false,
+  "key_frames": [
+    "00_00_start.png",
+    "01_01_pregrasp.png",
+    "02_02_reach.png",
+    "03_03_grasp.png",
+    "04_04_lift.png",
+    "05_05_above_target.png",
+    "06_06_release.png",
+    "07_07_done.png"
+  ],
+  "full_run_video": "official_mjcf_pick_place.mp4",
+  "structured_result": "official_mjcf_result.json",
+  "upstream_credit": "https://github.com/wangxunx/franka_fruit_pick_demo",
+  "upstream_commit": "64ae838"
+}

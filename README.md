@@ -6,6 +6,9 @@ RadeonHome 是 RadeonSort 的独立后续项目。它不再根据预设类别做
 而是把自然语言指令转换为带安全约束的操作计划，通过抓取候选 Policy 选择
 动作，并在抓空、滑落、障碍物或目标移动时重新规划。
 
+当前目标、全部阶段成果、真实成功范围、失败记录和后续参赛任务见
+[`docs/project_status_20260730.md`](docs/project_status_20260730.md)。
+
 ![RadeonHome Genesis household scene](docs/household_scene.png)
 
 ![RadeonHome mobile Franka docking](docs/mobile_docking.png)
@@ -72,6 +75,45 @@ trash bin。取物停靠误差为 `0.000068 m`，投放停靠误差为
 归一化对照数据见
 [`results/evaluation_comparison.json`](results/evaluation_comparison.json)。
 
+### 官方 Franka MJCF 纯物理抓取基线（AMD GPU 实测）
+
+移动 URDF 在加入简化碰撞垫和官方 Franka 指垫后仍无法形成稳定承载抓取，
+因此操作层改为直接使用官方 Franka MJCF。Radeon Cloud 实测中，夹爪通过
+物理接触和力控成功将 YCB 柠檬抓起并放入 YCB 碗，结构化结果为
+`success=true`；本次记录了 804 个控制步、100 帧连续视频和 8 张关键帧。
+
+![Official Franka MJCF physical lift](docs/experiments/20260730-official-mjcf-success/04_04_lift.png)
+
+完整视频、运行日志、结果 JSON、关键图与上游来源披露见
+[`docs/official_mjcf_success_20260730.md`](docs/official_mjcf_success_20260730.md)。
+该结果是固定基座操作层成功基线，尚未宣称移动导航到物理抓取的全链路成功。
+
+### 导航—物理抓取—运输—放置全链路（AMD GPU 实测）
+
+项目已将房间停靠位姿转换到 Franka MJCF 局部坐标，并为官方 MJCF 生成
+`base_x/base_y/base_yaw` 三个平面移动关节。在同一个连续 Genesis 状态中，
+机器人从随机起点导航至 bedside table，以官方指垫纯物理抓取小型包裹，
+携带通过 9 个 A* 路段，到达 coffee table 后将包裹释放到碗内。
+
+![Mobile MJCF end-to-end placement](docs/experiments/20260730-mobile-mjcf-success/08_released_and_settled.png)
+
+本次坐标变换误差为 `0.680 mm`、物体抬升 `0.1627 m`、最终放置水平误差
+`9.43 mm`，结构化结果为 `transport_success=true`。完整 61.334 秒真实视频、
+关键图、失败对照、运行日志与限制披露见
+[`docs/mobile_mjcf_pipeline_success_20260730.md`](docs/mobile_mjcf_pipeline_success_20260730.md)。
+
+### ROCm 性能与稳定性复测（2026-07-30）
+
+在 ROCm 7.2、PyTorch HIP 7.2 和 Genesis 1.3.0 环境中重新运行三个完整
+任务，结果为 `3/3` 成功，其中一个任务在首次抓取失败后自动调整并重试成功。
+229 秒实验期间，Radeon GPU 平均利用率为 `50.24%`、峰值为 `99%`，
+显存分配峰值为 `2%`，平均/峰值功耗为 `43.81 W / 85 W`。
+
+中英文实验说明与披露见
+[`docs/rocm_benchmark_20260730.md`](docs/rocm_benchmark_20260730.md)，
+结构化指标见
+[`results/rocm_benchmark_20260730.json`](results/rocm_benchmark_20260730.json)。
+
 ## 第一阶段范围
 
 首个场景包含垃圾、钥匙、药盒、水杯、托盘与垃圾桶，支持：
@@ -125,6 +167,28 @@ cd /persistent/projects/radeon-home
   --output-dir outputs/scene-smoke
 ```
 
+运行官方 Franka MJCF 纯物理取放并保存完整证据：
+
+```bash
+/opt/venv/bin/python -m radeon_home.mjcf_reference \
+  --reference-root /persistent/projects/reference-franka \
+  --output-dir outputs/official-mjcf-reference \
+  --pick 014_lemon \
+  --place 024_bowl
+```
+
+运行移动 MJCF 全链路实验：
+
+```bash
+/opt/venv/bin/python -m radeon_home.mjcf_mobile_pipeline \
+  --reference-root /persistent/projects/reference-franka \
+  --output-dir outputs/mobile-mjcf-pipeline \
+  --seed 20260729 \
+  --target-zone coffee_table \
+  --navigation-steps 40 \
+  --transport-steps 300
+```
+
 运行任务级约束模式批量对照：
 
 ```bash
@@ -172,6 +236,10 @@ python -m pytest
 - [x] 移动 Franka 逆运动学抓取与抬升检测
 - [x] Franka 多步骤执行闭环
 - [x] 3 个随机任务端到端基线评测
+- [x] 官方 Franka MJCF 纯物理取放基线
+- [x] 导航停靠位姿到 MJCF 操作坐标的集成
+- [x] 单场景导航—纯物理抓取—运输—放置 MVP
+- [ ] 4 米以上光滑物体长距离搬运
 - [ ] AMD GPU 批量 Policy 评分
 - [ ] 失败驱动数据飞轮
 - [ ] 100+ 随机场景评测

@@ -1,0 +1,187 @@
+{
+  "backend": "gpu",
+  "seed": 20260729,
+  "pipeline": "single_scene_planar_mjcf_physical_contact",
+  "task": {
+    "semantic_object_id": "trash",
+    "physical_object": "014_lemon",
+    "source_zone": "bedside_table",
+    "target_zone": "trash_bin",
+    "start_xy": [
+      0.5,
+      2.25
+    ],
+    "planned_distance_m": 5.871320343559642
+  },
+  "coordinate_transforms": {
+    "pickup_T_room_from_mjcf": [
+      [
+        6.123233995736766e-17,
+        -1.0,
+        0.0,
+        2.0
+      ],
+      [
+        1.0,
+        6.123233995736766e-17,
+        0.0,
+        1.75
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "delivery_T_room_from_mjcf": [
+      [
+        6.123233995736766e-17,
+        1.0,
+        0.0,
+        2.0
+      ],
+      [
+        -1.0,
+        6.123233995736766e-17,
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "pickup_local_object_xyz": [
+      0.34,
+      -0.08,
+      0.77650849
+    ],
+    "pickup_predicted_world_xyz": [
+      2.08,
+      2.09,
+      0.77650849
+    ],
+    "pickup_actual_world_xyz": [
+      2.081592321395874,
+      2.0909652709960938,
+      0.7763440608978271
+    ],
+    "transform_error_m": 0.0018692973153833596
+  },
+  "navigation": {
+    "pickup_target_pose": {
+      "x": 2.0,
+      "y": 1.75,
+      "yaw": 1.5707963267948966
+    },
+    "pickup_measured_pose": {
+      "x": 1.5777411460876465,
+      "y": 2.0368545055389404,
+      "yaw": 1.5683770315222818
+    },
+    "pickup_error_m": 0.5104782532639018,
+    "delivery_target_pose": {
+      "x": 2.0,
+      "y": -2.0,
+      "yaw": -1.5707963267948966
+    },
+    "delivery_measured_pose": null,
+    "delivery_error_m": null
+  },
+  "manipulation": {
+    "robot_asset": "official_franka_mjcf_with_generated_planar_root",
+    "close_contacts": {
+      "contact_count": 0,
+      "contact_positions_xyz": [],
+      "contact_force_norms_n": []
+    },
+    "initial_object_xyz": [
+      2.081592321395874,
+      2.0909652709960938,
+      0.7763440608978271
+    ],
+    "lifted_object_xyz": [
+      2.081592321395874,
+      2.0909652709960938,
+      0.7763440608978271
+    ],
+    "object_lift_m": 0.0,
+    "hand_payload_distance_after_lift_m": 0.3127695918083191,
+    "hand_payload_distance_after_transport_m": 0.3127695918083191,
+    "phase_metrics": {
+      "pregrasp": {
+        "commanded_hand_xyz": [
+          2.081592321395874,
+          2.0909652709960938,
+          0.9563440680503845
+        ],
+        "measured_hand_xyz": [
+          2.2168757915496826,
+          1.9542651176452637,
+          0.9543719291687012
+        ],
+        "hand_error_m": 0.19233419001102448,
+        "control_steps": 391
+      },
+      "reach": {
+        "commanded_hand_xyz": [
+          2.081592321395874,
+          2.0909652709960938,
+          0.8694917249679566
+        ],
+        "measured_hand_xyz": [
+          2.1355979442596436,
+          2.0401523113250732,
+          0.8676360845565796
+        ],
+        "hand_error_m": 0.07417551868890974,
+        "control_steps": 128
+      },
+      "lift": {
+        "commanded_hand_xyz": [
+          2.081592321395874,
+          2.0909652709960938,
+          1.05
+        ],
+        "measured_hand_xyz": [
+          2.220856189727783,
+          2.034522533416748,
+          1.0477875471115112
+        ],
+        "hand_error_m": 0.1502834075871385,
+        "control_steps": 470
+      }
+    },
+    "placement_metrics": {}
+  },
+  "grasp_success": false,
+  "payload_lost_during_transport": true,
+  "place_success": false,
+  "transport_success": false,
+  "recorded_control_steps": 1569,
+  "recorded_video_frames": 150,
+  "upstream": {
+    "url": "https://github.com/wangxunx/franka_fruit_pick_demo",
+    "tested_commit": "64ae838",
+    "local_root": "/persistent/projects/reference-franka"
+  },
+  "limitations": [
+    "The planar base is position-controlled and navigation collision safety is enforced by the inflated A* grid.",
+    "The official Franka arm, finger pads, object contacts, payload retention, and release remain physically simulated."
+  ]
+}

@@ -1,0 +1,963 @@
+"""Single-scene mobile manipulation with the official Franka MJCF gripper.
+
+The navigation planner works in the 6 x 6 metre room frame.  Manipulation
+targets are specified in the successful fixed-base Franka scene's local frame.
+This module adds three planar root joints to a generated copy of the official
+MJCF, converts local targets through the measured docking pose, and keeps the
+same physical object in the gripper while the base follows the delivery path.
+"""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass, replace
+import json
+import math
+from pathlib import Path
+import sys
+import xml.etree.ElementTree as ET
+
+try:
+    import numpy as np
+except ModuleNotFoundError:  # Coordinate/XML unit tests run without cloud deps.
+    np = None
+
+from .mjcf_reference import UPSTREAM_COMMIT, UPSTREAM_URL, resolve_reference_root
+from .spatial_tasks import SEMANTIC_DOCKS, build_room_grid, generate_task, plan_transport
+
+
+PICK_OBJECT = "parcel_box"
+PLACE_TARGET = "024_bowl"
+ARM_QPOS = (0.0, -0.3, 0.0, -2.0, 0.0, 1.7, 0.79)
+OPEN = 0.04
+CLOSE_FORCE = -12.0
+
+
+@dataclass(frozen=True)
+class PlanarPose:
+    """A planar rigid transform from the Franka-local frame to room world."""
+
+    x: float
+    y: float
+    yaw: float
+
+    @property
+    def rotation(self) -> tuple[tuple[float, float], tuple[float, float]]:
+        c, s = math.cos(self.yaw), math.sin(self.yaw)
+        return ((c, -s), (s, c))
+
+    def local_to_world(self, point) -> list[float]:
+        result = [float(value) for value in point]
+        c, s = self.rotation[0][0], self.rotation[1][0]
+        px, py = result[:2]
+        result[:2] = [self.x + c * px - s * py, self.y + s * px + c * py]
+        return result
+
+    def world_to_local(self, point) -> list[float]:
+        result = [float(value) for value in point]
+        c, s = self.rotation[0][0], self.rotation[1][0]
+        dx, dy = result[0] - self.x, result[1] - self.y
+        result[:2] = [c * dx + s * dy, -s * dx + c * dy]
+        return result
+
+    def matrix(self) -> list[list[float]]:
+        c, s = self.rotation[0][0], self.rotation[1][0]
+        return [
+            [c, -s, 0.0, self.x],
+            [s, c, 0.0, self.y],
+            [0.0, 0.0, 1.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ]
+
+
+def docking_pose(zone: str) -> PlanarPose:
+    """Face local +x toward furniture on the nearest north/south room wall."""
+    x, y = SEMANTIC_DOCKS[zone]
+    return PlanarPose(x, y, math.copysign(math.pi / 2, y))
+
+
+def delivery_pose_with_payload_heading(source_zone: str, target_zone: str) -> PlanarPose:
+    """Use holonomic translation while preserving the verified grasp heading."""
+    source = docking_pose(source_zone)
+    target_x, target_y = SEMANTIC_DOCKS[target_zone]
+    return PlanarPose(target_x, target_y, source.yaw)
+
+
+def prepare_planar_franka_mjcf(reference_root: Path, output_dir: Path) -> Path:
+    """Generate a planar-root copy while preserving official finger geometry."""
+    source = reference_root / "assets" / "robots" / "franka" / "panda.xml"
+    if not source.is_file():
+        raise FileNotFoundError(f"Official Franka MJCF not found: {source}")
+    tree = ET.parse(source)
+    root = tree.getroot()
+    compiler = root.find("compiler")
+    if compiler is None:
+        raise ValueError("Official Franka MJCF has no <compiler> element")
+    compiler.set("meshdir", str((source.parent / "assets").resolve()))
+    link0 = root.find("./worldbody/body[@name='link0']")
+    if link0 is None:
+        raise ValueError("Official Franka MJCF has no link0 root body")
+
+    joints = (
+        {
+            "name": "base_x",
+            "type": "slide",
+            "axis": "1 0 0",
+            "range": "-10 10",
+            "limited": "true",
+            "damping": "80",
+            "armature": "0",
+        },
+        {
+            "name": "base_y",
+            "type": "slide",
+            "axis": "0 1 0",
+            "range": "-10 10",
+            "limited": "true",
+            "damping": "80",
+            "armature": "0",
+        },
+        {
+            "name": "base_yaw",
+            "type": "hinge",
+            "axis": "0 0 1",
+            "range": "-6.283185 6.283185",
+            "limited": "true",
+            "damping": "60",
+            "armature": "0",
+        },
+    )
+    for attributes in reversed(joints):
+        link0.insert(0, ET.Element("joint", attributes))
+
+    # In the fixed-base upstream scene link0 is mounted through the tabletop.
+    # Once link0 becomes position-controlled, retaining that mounting collision
+    # makes the table repel the base before it reaches the calibrated dock.
+    # Disable only this mounting-link collision; all seven arm links, the hand,
+    # official fingertip pads, objects, and furniture remain collidable.
+    for geom in link0.findall("geom"):
+        if geom.get("mesh") == "link0_c":
+            geom.set("contype", "0")
+            geom.set("conaffinity", "0")
+
+    # Visual-only mobile pedestal.  Navigation safety is evaluated by the
+    # inflated A* footprint, while the official arm/finger collision geometry
+    # remains untouched.
+    link0.insert(
+        len(joints),
+        ET.Element(
+            "geom",
+            {
+                "name": "mobile_pedestal_visual",
+                "type": "cylinder",
+                "size": "0.24 0.10",
+                "pos": "0 0 -0.65",
+                "rgba": "0.16 0.22 0.30 1",
+                "contype": "0",
+                "conaffinity": "0",
+                "mass": "0",
+            },
+        ),
+    )
+    link0.insert(
+        len(joints) + 1,
+        ET.Element(
+            "geom",
+            {
+                "name": "mobile_column_visual",
+                "type": "cylinder",
+                "size": "0.08 0.28",
+                "pos": "0 0 -0.32",
+                "rgba": "0.36 0.42 0.50 1",
+                "contype": "0",
+                "conaffinity": "0",
+                "mass": "0",
+            },
+        ),
+    )
+    output_dir.mkdir(parents=True, exist_ok=True)
+    destination = output_dir / "panda_planar_official_gripper.xml"
+    tree.write(destination, encoding="utf-8", xml_declaration=True)
+    return destination
+
+
+def _angle_delta(target: float, current: float) -> float:
+    return math.atan2(math.sin(target - current), math.cos(target - current))
+
+
+def _entity_pos(entity) -> np.ndarray:
+    return entity.get_pos().detach().cpu().numpy().reshape(-1)[:3]
+
+
+def _entity_aabb(entity) -> np.ndarray:
+    value = entity.get_AABB().detach().cpu().numpy()
+    return value[0] if value.ndim == 3 else value
+
+
+def _joint_index(robot, name: str) -> int:
+    return int(robot.get_joint(name).dof_idx_local)
+
+
+class RunRecorder:
+    def __init__(self, output_dir: Path, overview, pickup_camera, delivery_camera, stride: int):
+        self.output_dir = output_dir
+        self.cameras = {
+            "overview": overview,
+            "pickup": pickup_camera,
+            "delivery": delivery_camera,
+        }
+        self.mode = "overview"
+        self.stride = stride
+        self.steps = 0
+        self.frames: list[np.ndarray] = []
+        self.key_frames: list[str] = []
+
+    def on_step(self) -> None:
+        self.steps += 1
+        if self.steps % self.stride == 0:
+            self.frames.append(self.cameras[self.mode].render(rgb=True)[0])
+
+    def capture(self, tag: str, *, mode: str | None = None) -> None:
+        if mode is not None:
+            self.mode = mode
+        frame = self.cameras[self.mode].render(rgb=True)[0]
+        filename = f"{len(self.key_frames):02d}_{tag}.png"
+        import imageio.v2 as imageio
+
+        imageio.imwrite(self.output_dir / filename, frame)
+        self.key_frames.append(filename)
+        self.frames.extend([frame] * 4)
+
+
+class PlanarFrankaController:
+    def __init__(self, bundle, recorder: RunRecorder, start_xy: np.ndarray):
+        self.bundle = bundle
+        self.robot = bundle["robot"]
+        self.scene = bundle["scene"]
+        self.recorder = recorder
+        self.start_xy = np.asarray(start_xy, dtype=float)
+        self.base_indices = [_joint_index(self.robot, name) for name in ("base_x", "base_y", "base_yaw")]
+        self.arm_indices = [_joint_index(self.robot, f"joint{i}") for i in range(1, 8)]
+        self.finger_indices = [_joint_index(self.robot, name) for name in ("finger_joint1", "finger_joint2")]
+        self.hand = self.robot.get_link("hand")
+        self.base_target = np.zeros(3)
+        self.arm_target = np.asarray(ARM_QPOS, dtype=float)
+        self.finger_closed = False
+        self.finger_hold_target = None
+
+        qpos = self.robot.get_qpos().detach().cpu().numpy().reshape(-1)
+        qpos[self.base_indices] = self.base_target
+        qpos[self.arm_indices] = self.arm_target
+        qpos[self.finger_indices] = OPEN
+        self.robot.set_qpos(qpos)
+        kp = np.full_like(qpos, 1200.0)
+        kv = np.full_like(qpos, 120.0)
+        force_min = np.full_like(qpos, -800.0)
+        force_max = np.full_like(qpos, 800.0)
+        kp[self.base_indices] = (12000.0, 12000.0, 8000.0)
+        kv[self.base_indices] = (900.0, 900.0, 600.0)
+        force_min[self.base_indices] = (-3000.0, -3000.0, -2000.0)
+        force_max[self.base_indices] = (3000.0, 3000.0, 2000.0)
+        kp[self.arm_indices] = (4500, 4500, 3500, 3500, 2000, 2000, 2000)
+        kv[self.arm_indices] = (450, 450, 350, 350, 200, 200, 200)
+        force_min[self.arm_indices] = (-87, -87, -87, -87, -12, -12, -12)
+        force_max[self.arm_indices] = (87, 87, 87, 87, 12, 12, 12)
+        kp[self.finger_indices] = 10000.0
+        kv[self.finger_indices] = 1000.0
+        force_min[self.finger_indices] = -70.0
+        force_max[self.finger_indices] = 70.0
+        self.robot.set_dofs_kp(kp)
+        self.robot.set_dofs_kv(kv)
+        self.robot.set_dofs_force_range(force_min, force_max)
+
+    def _command(self) -> None:
+        self.robot.control_dofs_position(self.base_target, self.base_indices)
+        self.robot.control_dofs_position(self.arm_target, self.arm_indices)
+        if self.finger_closed:
+            if self.finger_hold_target is None:
+                self.robot.control_dofs_force(
+                    np.array([CLOSE_FORCE, CLOSE_FORCE]), self.finger_indices
+                )
+            else:
+                self.robot.control_dofs_position(
+                    self.finger_hold_target, self.finger_indices
+                )
+        else:
+            self.robot.control_dofs_position(
+                np.array([OPEN, OPEN]), self.finger_indices
+            )
+
+    def step(self) -> None:
+        self._command()
+        self.scene.step()
+        self.recorder.on_step()
+
+    def hold(self, steps: int) -> None:
+        for _ in range(steps):
+            self.step()
+
+    def measured_base_pose(self) -> PlanarPose:
+        base = self.robot.get_link("link0")
+        xy = _entity_pos(base)[:2]
+        quat = base.get_quat().detach().cpu().numpy().reshape(-1)[:4]
+        w, x, y, z = quat
+        yaw = math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
+        return PlanarPose(float(xy[0]), float(xy[1]), float(yaw))
+
+    def move_base(self, start: PlanarPose, target: PlanarPose, steps: int) -> None:
+        yaw_delta = _angle_delta(target.yaw, start.yaw)
+        for linear_alpha in np.linspace(0.0, 1.0, steps):
+            # Cubic smoothstep gives zero velocity at both endpoints.  A
+            # linear interpolation creates a one-step velocity jump that can
+            # exceed 8 m/s² and pry a smooth payload out of the fingers.
+            alpha = linear_alpha * linear_alpha * (3.0 - 2.0 * linear_alpha)
+            world_xy = np.array([start.x, start.y]) * (1 - alpha) + np.array(
+                [target.x, target.y]
+            ) * alpha
+            self.base_target = np.array(
+                [
+                    world_xy[0] - self.start_xy[0],
+                    world_xy[1] - self.start_xy[1],
+                    start.yaw + yaw_delta * alpha,
+                ]
+            )
+            self.step()
+
+    def follow_path(
+        self,
+        grid,
+        cells,
+        *,
+        final_yaw: float,
+        steps_per_cell: int,
+        payload=None,
+        max_payload_distance: float = 0.18,
+    ) -> tuple[bool, list[dict]]:
+        current = self.measured_base_pose()
+        checkpoints = []
+        for segment_index, cell in enumerate(cells[1:], start=1):
+            next_xy = grid.cell_to_world(cell)
+            segment_yaw = (
+                current.yaw
+                if payload is not None
+                else math.atan2(next_xy[1] - current.y, next_xy[0] - current.x)
+            )
+            if payload is not None and abs(_angle_delta(segment_yaw, current.yaw)) > math.radians(2):
+                rotation_steps = max(
+                    240,
+                    int(
+                        math.ceil(
+                            abs(_angle_delta(segment_yaw, current.yaw))
+                            / math.pi
+                            * steps_per_cell
+                            * 6
+                        )
+                    ),
+                )
+                rotated = PlanarPose(current.x, current.y, segment_yaw)
+                self.move_base(current, rotated, rotation_steps)
+                current = rotated
+                rotation_distance = float(
+                    np.linalg.norm(_entity_pos(payload) - _entity_pos(self.hand))
+                )
+                checkpoints.append(
+                    {
+                        "segment": f"{segment_index}_rotation",
+                        "base_xy": [current.x, current.y],
+                        "base_yaw": current.yaw,
+                        "payload_hand_distance_m": rotation_distance,
+                        "finger_qpos_m": (
+                            self.robot.get_dofs_position(self.finger_indices)
+                            .detach()
+                            .cpu()
+                            .numpy()
+                            .reshape(-1)
+                            .tolist()
+                        ),
+                    }
+                )
+                if rotation_distance > max_payload_distance:
+                    return True, checkpoints
+            target = PlanarPose(next_xy[0], next_xy[1], segment_yaw)
+            self.move_base(current, target, steps_per_cell)
+            current = target
+            if payload is not None:
+                distance = float(
+                    np.linalg.norm(_entity_pos(payload) - _entity_pos(self.hand))
+                )
+                checkpoints.append(
+                    {
+                        "segment": segment_index,
+                        "base_xy": [target.x, target.y],
+                        "payload_hand_distance_m": distance,
+                        "finger_qpos_m": (
+                            self.robot.get_dofs_position(self.finger_indices)
+                            .detach()
+                            .cpu()
+                            .numpy()
+                            .reshape(-1)
+                            .tolist()
+                        ),
+                    }
+                )
+                if distance > max_payload_distance:
+                    return True, checkpoints
+        target_xy = grid.cell_to_world(cells[-1])
+        self.move_base(
+            current,
+            PlanarPose(target_xy[0], target_xy[1], final_yaw),
+            max(80, steps_per_cell),
+        )
+        self.hold(120)
+        if payload is not None:
+            distance = float(
+                np.linalg.norm(_entity_pos(payload) - _entity_pos(self.hand))
+            )
+            checkpoints.append(
+                {
+                    "segment": "final_orientation",
+                    "base_xy": list(target_xy),
+                    "payload_hand_distance_m": distance,
+                }
+            )
+            if distance > max_payload_distance:
+                return True, checkpoints
+        return False, checkpoints
+
+    def _solve_arm(self, target: np.ndarray, quat: np.ndarray) -> np.ndarray:
+        q_goal = self.robot.inverse_kinematics(
+            link=self.hand,
+            pos=target,
+            quat=quat,
+            init_qpos=self.robot.get_qpos(),
+            dofs_idx_local=self.arm_indices,
+            max_samples=40,
+            max_solver_iters=50,
+        )
+        return q_goal.detach().cpu().numpy().reshape(-1)[self.arm_indices]
+
+    def move_hand(
+        self,
+        target: np.ndarray,
+        quat: np.ndarray,
+        *,
+        minimum_steps: int,
+        max_joint_delta: float = 0.006,
+    ) -> dict:
+        goal = self._solve_arm(target, quat)
+        start = (
+            self.robot.get_dofs_position(self.arm_indices)
+            .detach()
+            .cpu()
+            .numpy()
+            .reshape(-1)
+        )
+        count = max(
+            minimum_steps,
+            int(math.ceil(float(np.max(np.abs(goal - start))) / max_joint_delta)),
+        )
+        for arm in np.linspace(start, goal, count):
+            self.arm_target = arm
+            self.step()
+        self.hold(20)
+        measured = _entity_pos(self.hand)
+        return {
+            "commanded_hand_xyz": np.asarray(target).tolist(),
+            "measured_hand_xyz": measured.tolist(),
+            "hand_error_m": float(np.linalg.norm(measured - target)),
+            "control_steps": count + 20,
+        }
+
+    def close(self, steps: int = 100) -> None:
+        self.finger_closed = True
+        self.finger_hold_target = None
+        self.hold(steps)
+
+    def ramp_grip_width(
+        self, preload_m: float = 0.0003, steps: int = 160
+    ) -> list[float]:
+        """Gradually preload, then hold width without attaching the payload."""
+        measured = (
+            self.robot.get_dofs_position(self.finger_indices)
+            .detach()
+            .cpu()
+            .numpy()
+            .reshape(-1)
+        )
+        final_target = np.maximum(measured - preload_m, 0.0)
+        for target in np.linspace(measured, final_target, steps):
+            self.finger_hold_target = target
+            self.step()
+        self.finger_hold_target = final_target
+        return self.finger_hold_target.tolist()
+
+    def open(self, steps: int = 80) -> None:
+        self.finger_closed = False
+        self.finger_hold_target = None
+        self.hold(steps)
+
+
+def _camera_pose(frame: PlanarPose, local_xyz: tuple[float, float, float]) -> tuple[float, float, float]:
+    return tuple(frame.local_to_world(np.asarray(local_xyz, dtype=float)))
+
+
+def _build_scene(
+    *,
+    reference_root: Path,
+    planar_mjcf: Path,
+    task,
+    output_dir: Path,
+):
+    import genesis as gs
+    from franka_fruit_pick.scene_config import get_ycb_assets
+
+    pickup_frame = docking_pose(task.source_zone)
+    delivery_frame = delivery_pose_with_payload_heading(
+        task.source_zone, task.target_zone
+    )
+    assets = get_ycb_assets()
+    scene = gs.Scene(
+        sim_options=gs.options.SimOptions(dt=0.01, substeps=2),
+        rigid_options=gs.options.RigidOptions(
+            dt=0.01,
+            constraint_solver=gs.constraint_solver.Newton,
+            enable_collision=True,
+            enable_joint_limit=True,
+        ),
+        show_viewer=False,
+        profiling_options=gs.options.ProfilingOptions(show_FPS=False),
+    )
+    scene.add_entity(gs.morphs.Plane())
+
+    def add_box(size, pos, color, *, euler=(0, 0, 0), fixed=True):
+        return scene.add_entity(
+            morph=gs.morphs.Box(size=size, pos=pos, euler=euler, fixed=fixed),
+            material=gs.materials.Rigid(rho=300.0, friction=1.0),
+            surface=gs.surfaces.Default(color=color),
+        )
+
+    wall_color = (0.72, 0.77, 0.82, 1.0)
+    for size, pos in (
+        ((6.2, 0.08, 0.45), (0.0, -3.06, 0.225)),
+        ((6.2, 0.08, 0.45), (0.0, 3.06, 0.225)),
+        ((0.08, 6.2, 0.45), (-3.06, 0.0, 0.225)),
+        ((0.08, 6.2, 0.45), (3.06, 0.0, 0.225)),
+    ):
+        add_box(size, pos, wall_color)
+    obstacle_color = (0.35, 0.42, 0.50, 1.0)
+    add_box((1.40, 0.70, 0.65), (0.0, 0.0, 0.325), obstacle_color)
+    add_box((0.50, 0.50, 0.75), (-1.55, 0.25, 0.375), obstacle_color)
+    add_box((0.50, 0.50, 0.75), (1.55, 0.25, 0.375), obstacle_color)
+
+    table_size = (1.20, 0.80, 0.05)
+    table_color = (0.62, 0.47, 0.35, 1.0)
+    for frame in (pickup_frame, delivery_frame):
+        center = frame.local_to_world(np.array([0.35, 0.0, 0.725]))
+        add_box(
+            table_size,
+            tuple(center),
+            table_color,
+            euler=(0.0, 0.0, math.degrees(frame.yaw)),
+        )
+
+    lemon_local = np.array([0.34, -0.08, 0.785])
+    lemon_world = pickup_frame.local_to_world(lemon_local)
+    lemon = scene.add_entity(
+        morph=gs.morphs.Box(
+            size=(0.045, 0.045, 0.070),
+            pos=tuple(lemon_world),
+            euler=(0.0, 0.0, math.degrees(pickup_frame.yaw)),
+            fixed=False,
+        ),
+        material=gs.materials.Rigid(rho=250.0, friction=3.0),
+        surface=gs.surfaces.Default(color=(0.94, 0.48, 0.12, 1.0)),
+    )
+    bowl_local = np.array([0.50, -0.10, 0.75 + assets[PLACE_TARGET].rest_z_offset])
+    bowl_world = delivery_frame.local_to_world(bowl_local)
+    bowl = scene.add_entity(
+        morph=gs.morphs.Mesh(
+            file=str(assets[PLACE_TARGET].mesh_path),
+            pos=tuple(bowl_world),
+            euler=(0.0, 0.0, math.degrees(delivery_frame.yaw)),
+            align=False,
+            convexify=True,
+            decimate_face_num=500,
+        ),
+        material=gs.materials.Rigid(rho=300.0, friction=1.0),
+    )
+    robot = scene.add_entity(
+        gs.morphs.MJCF(
+            file=str(planar_mjcf),
+            pos=(task.start_xy[0], task.start_xy[1], 0.75),
+        )
+    )
+    overview = scene.add_camera(
+        res=(1280, 720),
+        pos=(6.4, -7.0, 7.5),
+        lookat=(0.0, 0.0, 0.3),
+        fov=48,
+        GUI=False,
+    )
+    pickup_camera = scene.add_camera(
+        res=(1280, 720),
+        pos=_camera_pose(pickup_frame, (1.15, -1.00, 1.55)),
+        lookat=_camera_pose(pickup_frame, (0.38, 0.0, 0.92)),
+        fov=42,
+        GUI=False,
+    )
+    delivery_camera = scene.add_camera(
+        res=(1280, 720),
+        pos=_camera_pose(delivery_frame, (1.15, -1.00, 1.55)),
+        lookat=_camera_pose(delivery_frame, (0.48, -0.05, 0.90)),
+        fov=42,
+        GUI=False,
+    )
+    scene.build()
+    return {
+        "scene": scene,
+        "robot": robot,
+        "lemon": lemon,
+        "bowl": bowl,
+        "overview": overview,
+        "pickup_camera": pickup_camera,
+        "delivery_camera": delivery_camera,
+        "pickup_frame": pickup_frame,
+        "delivery_frame": delivery_frame,
+        "lemon_local": lemon_local,
+        "bowl_local": bowl_local,
+    }
+
+
+def _contact_summary(robot, obj) -> dict:
+    contacts = robot.get_contacts(with_entity=obj, exclude_self_contact=True)
+    positions = contacts["position"].detach().cpu().numpy()
+    forces = contacts["force_a"].detach().cpu().numpy()
+    return {
+        "contact_count": int(len(positions)),
+        "contact_positions_xyz": positions.tolist(),
+        "contact_force_norms_n": np.linalg.norm(forces, axis=-1).tolist(),
+    }
+
+
+def _inside_bowl(lemon, bowl, tolerance: float = 0.07) -> tuple[bool, dict]:
+    lemon_pos = _entity_pos(lemon)
+    bowl_pos = _entity_pos(bowl)
+    lemon_aabb = _entity_aabb(lemon)
+    bowl_aabb = _entity_aabb(bowl)
+    horizontal = float(np.linalg.norm(lemon_pos[:2] - bowl_pos[:2]))
+    below_rim = float(lemon_aabb[0, 2]) < float(bowl_aabb[1, 2]) - 0.005
+    return horizontal < tolerance and below_rim, {
+        "horizontal_error_m": horizontal,
+        "lemon_bottom_z_m": float(lemon_aabb[0, 2]),
+        "bowl_rim_z_m": float(bowl_aabb[1, 2]),
+        "below_rim": bool(below_rim),
+    }
+
+
+def run(args: argparse.Namespace) -> dict:
+    if np is None:
+        raise RuntimeError("numpy is required to run the Genesis mobile pipeline")
+    reference_root = resolve_reference_root(args.reference_root)
+    sys.path.insert(0, str(reference_root))
+    import genesis as gs
+    import imageio.v2 as imageio
+    from franka_fruit_pick.grasp_demo import (
+        HAND_TO_FINGERTIP,
+        PREGRASP_CLEARANCE,
+        RETREAT_HAND_Z,
+        _grasp_hand_z,
+        _obj_xy_yaw,
+        _topdown_quat,
+        GraspProfile,
+        GRASP_PROFILES,
+    )
+
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    planar_mjcf = prepare_planar_franka_mjcf(
+        reference_root, args.output_dir / "generated_assets"
+    )
+    grid = build_room_grid()
+    task = generate_task(args.seed, grid)
+    if args.target_zone is not None:
+        task = replace(task, target_zone=args.target_zone)
+    plan = plan_transport(task, grid)
+    gs.init(backend=gs.gpu, seed=args.seed)
+    bundle = _build_scene(
+        reference_root=reference_root,
+        planar_mjcf=planar_mjcf,
+        task=task,
+        output_dir=args.output_dir,
+    )
+    recorder = RunRecorder(
+        args.output_dir,
+        bundle["overview"],
+        bundle["pickup_camera"],
+        bundle["delivery_camera"],
+        args.video_stride,
+    )
+    controller = PlanarFrankaController(
+        bundle, recorder, np.asarray(task.start_xy)
+    )
+    controller.hold(60)
+    recorder.capture("start", mode="overview")
+
+    pickup_target = bundle["pickup_frame"]
+    controller.follow_path(
+        grid,
+        plan.pickup_path,
+        final_yaw=pickup_target.yaw,
+        steps_per_cell=args.navigation_steps,
+    )
+    measured_pickup = controller.measured_base_pose()
+    pickup_error = float(
+        np.linalg.norm(
+            np.array([measured_pickup.x, measured_pickup.y])
+            - np.array([pickup_target.x, pickup_target.y])
+        )
+    )
+    recorder.capture("pickup_dock", mode="pickup")
+
+    lemon = bundle["lemon"]
+    lemon_initial = _entity_pos(lemon)
+    _, object_yaw = _obj_xy_yaw(lemon)
+    profile = (
+        GraspProfile(yaw_offset=0.0, close_force=-12.0, center_align=True)
+        if PICK_OBJECT == "parcel_box"
+        else GRASP_PROFILES[PICK_OBJECT]
+    )
+    grasp_quat = _topdown_quat(object_yaw + profile.yaw_offset)
+    grasp_hand_z = _grasp_hand_z(lemon, profile)
+    pregrasp = np.array(
+        [lemon_initial[0], lemon_initial[1], lemon_initial[2] + PREGRASP_CLEARANCE]
+    )
+    grasp = np.array([lemon_initial[0], lemon_initial[1], grasp_hand_z])
+    phase_metrics = {
+        "pregrasp": controller.move_hand(pregrasp, grasp_quat, minimum_steps=100),
+        "reach": controller.move_hand(grasp, grasp_quat, minimum_steps=80),
+    }
+    recorder.capture("reach", mode="pickup")
+    controller.close(100)
+    close_contacts = _contact_summary(controller.robot, lemon)
+    recorder.capture("grasp", mode="pickup")
+
+    lift = np.array([grasp[0], grasp[1], 1.05])
+    phase_metrics["lift"] = controller.move_hand(
+        lift, grasp_quat, minimum_steps=100, max_joint_delta=0.004
+    )
+    phase_metrics["grip_width_hold"] = {
+        "finger_target_qpos_m": controller.ramp_grip_width(
+            preload_m=args.grip_preload_m,
+            steps=args.grip_preload_steps,
+        ),
+        "preload_per_finger_m": args.grip_preload_m,
+        "preload_control_steps": args.grip_preload_steps,
+        "mode": "post_lift_position_hold_after_force_close",
+        "kinematic_object_attachment": False,
+    }
+    controller.hold(10)
+    lemon_lifted = _entity_pos(lemon)
+    lift_m = float(lemon_lifted[2] - lemon_initial[2])
+    hand_payload_distance = float(
+        np.linalg.norm(lemon_lifted - _entity_pos(controller.hand))
+    )
+    grasp_success = lift_m >= 0.10 and hand_payload_distance <= 0.18
+    recorder.capture("physical_lift", mode="pickup")
+
+    payload_lost = not grasp_success
+    payload_distance_after_retract = hand_payload_distance
+    if not payload_lost:
+        # A lateral retract was tested and rejected: despite a slow trajectory,
+        # the smooth lemon slipped during the 16 cm cross-gripper motion.  The
+        # already verified lift pose is compact enough for the inflated route,
+        # so retain it and let contacts settle before moving the base.
+        carry = _entity_pos(controller.hand)
+        controller.hold(10)
+        phase_metrics["carry_pose_hold"] = {
+            "commanded_hand_xyz": carry.tolist(),
+            "measured_hand_xyz": _entity_pos(controller.hand).tolist(),
+            "control_steps": 10,
+            "strategy": "retain_verified_lift_pose",
+        }
+        payload_distance_after_retract = float(
+            np.linalg.norm(_entity_pos(lemon) - _entity_pos(controller.hand))
+        )
+        payload_lost = payload_distance_after_retract > 0.18
+        recorder.capture("verified_carry_pose", mode="pickup")
+
+    measured_delivery = None
+    delivery_error = None
+    transport_checkpoints = []
+    if not payload_lost:
+        recorder.mode = "overview"
+        payload_lost, transport_checkpoints = controller.follow_path(
+            grid,
+            plan.delivery_path,
+            final_yaw=bundle["delivery_frame"].yaw,
+            steps_per_cell=args.transport_steps,
+            payload=lemon,
+        )
+        measured_delivery = controller.measured_base_pose()
+        delivery_error = float(
+            np.linalg.norm(
+                np.array([measured_delivery.x, measured_delivery.y])
+                - np.array(
+                    [bundle["delivery_frame"].x, bundle["delivery_frame"].y]
+                )
+            )
+        )
+        payload_distance_after_transport = float(
+            np.linalg.norm(_entity_pos(lemon) - _entity_pos(controller.hand))
+        )
+        payload_lost = payload_distance_after_transport > 0.18
+        recorder.capture("delivery_dock", mode="delivery")
+    else:
+        payload_distance_after_transport = hand_payload_distance
+
+    place_success = False
+    placement_metrics = {}
+    if not payload_lost:
+        bowl = bundle["bowl"]
+        bowl_pos = _entity_pos(bowl)
+        bowl_aabb = _entity_aabb(bowl)
+        above = np.array(
+            [bowl_pos[0], bowl_pos[1], float(bowl_aabb[1, 2]) + 0.16]
+        )
+        phase_metrics["above_target"] = controller.move_hand(
+            above, grasp_quat, minimum_steps=120, max_joint_delta=0.004
+        )
+        recorder.capture("above_target", mode="delivery")
+        controller.open(80)
+        controller.hold(60)
+        retreat = np.array([above[0], above[1], RETREAT_HAND_Z])
+        phase_metrics["retreat"] = controller.move_hand(
+            retreat, grasp_quat, minimum_steps=80
+        )
+        controller.hold(80)
+        place_success, placement_metrics = _inside_bowl(lemon, bowl)
+        recorder.capture("released_and_settled", mode="delivery")
+
+    pickup_predicted = np.asarray(
+        pickup_target.local_to_world(bundle["lemon_local"]), dtype=float
+    )
+    transform_error = float(np.linalg.norm(pickup_predicted - lemon_initial))
+    result = {
+        "backend": "gpu",
+        "seed": args.seed,
+        "pipeline": "single_scene_planar_mjcf_physical_contact",
+        "task": {
+            "semantic_object_id": task.object_id,
+            "physical_object": PICK_OBJECT,
+            "source_zone": task.source_zone,
+            "target_zone": task.target_zone,
+            "start_xy": task.start_xy,
+            "planned_distance_m": plan.total_distance_m,
+        },
+        "coordinate_transforms": {
+            "pickup_T_room_from_mjcf": pickup_target.matrix(),
+            "delivery_T_room_from_mjcf": bundle["delivery_frame"].matrix(),
+            "pickup_local_object_xyz": bundle["lemon_local"].tolist(),
+            "pickup_predicted_world_xyz": pickup_predicted.tolist(),
+            "pickup_actual_world_xyz": lemon_initial.tolist(),
+            "transform_error_m": transform_error,
+        },
+        "navigation": {
+            "pickup_target_pose": vars(pickup_target),
+            "pickup_measured_pose": vars(measured_pickup),
+            "pickup_error_m": pickup_error,
+            "delivery_target_pose": vars(bundle["delivery_frame"]),
+            "delivery_measured_pose": (
+                None if measured_delivery is None else vars(measured_delivery)
+            ),
+            "delivery_error_m": delivery_error,
+            "base_joint_target": controller.base_target.tolist(),
+            "base_joint_measured": (
+                controller.robot.get_dofs_position(controller.base_indices)
+                .detach()
+                .cpu()
+                .numpy()
+                .reshape(-1)
+                .tolist()
+            ),
+        },
+        "manipulation": {
+            "robot_asset": "official_franka_mjcf_with_generated_planar_root",
+            "close_contacts": close_contacts,
+            "initial_object_xyz": lemon_initial.tolist(),
+            "lifted_object_xyz": lemon_lifted.tolist(),
+            "object_lift_m": lift_m,
+            "hand_payload_distance_after_lift_m": hand_payload_distance,
+            "hand_payload_distance_after_retract_m": payload_distance_after_retract,
+            "hand_payload_distance_after_transport_m": payload_distance_after_transport,
+            "transport_checkpoints": transport_checkpoints,
+            "phase_metrics": phase_metrics,
+            "placement_metrics": placement_metrics,
+        },
+        "grasp_success": bool(grasp_success),
+        "payload_lost_during_transport": bool(payload_lost),
+        "place_success": bool(place_success),
+        "transport_success": bool(grasp_success and not payload_lost and place_success),
+        "recorded_control_steps": recorder.steps,
+        "recorded_video_frames": len(recorder.frames),
+        "upstream": {
+            "url": UPSTREAM_URL,
+            "tested_commit": UPSTREAM_COMMIT,
+            "local_root": str(reference_root),
+        },
+        "limitations": [
+            "The planar base is position-controlled and navigation collision safety is enforced by the inflated A* grid.",
+            "The holonomic base preserves its verified grasp heading while loaded instead of rotating the payload at path corners.",
+            "The official Franka arm, finger pads, object contacts, payload retention, and release remain physically simulated.",
+        ],
+    }
+    video_name = "mobile_mjcf_pipeline.mp4"
+    if recorder.frames:
+        imageio.mimsave(
+            args.output_dir / video_name,
+            recorder.frames,
+            fps=max(1, round(100 / args.video_stride)),
+        )
+    result_name = "mobile_mjcf_pipeline_result.json"
+    (args.output_dir / result_name).write_text(
+        json.dumps(result, indent=2), encoding="utf-8"
+    )
+    artifacts = {
+        "provenance": "Rendered directly from one continuous Genesis simulation state",
+        "synthetic_or_reconstructed": False,
+        "key_frames": recorder.key_frames,
+        "full_run_video": video_name,
+        "structured_result": result_name,
+        "generated_robot_asset": str(planar_mjcf.relative_to(args.output_dir)),
+        "upstream_credit": UPSTREAM_URL,
+        "upstream_commit": UPSTREAM_COMMIT,
+    }
+    (args.output_dir / "artifact_manifest.json").write_text(
+        json.dumps(artifacts, indent=2), encoding="utf-8"
+    )
+    print(json.dumps({**result, "artifacts": artifacts}, indent=2))
+    return result
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Run navigation, official-MJCF grasp, transport, and placement"
+    )
+    parser.add_argument("--reference-root", type=Path)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--seed", type=int, default=20260729)
+    parser.add_argument("--target-zone", choices=sorted(SEMANTIC_DOCKS))
+    parser.add_argument("--navigation-steps", type=int, default=30)
+    parser.add_argument("--transport-steps", type=int, default=100)
+    parser.add_argument("--video-stride", type=int, default=12)
+    parser.add_argument(
+        "--grip-preload-m",
+        type=float,
+        default=0.0,
+        help="Per-finger position preload applied after force-contact closure",
+    )
+    parser.add_argument("--grip-preload-steps", type=int, default=1)
+    args = parser.parse_args()
+    run(args)
+
+
+if __name__ == "__main__":
+    main()
