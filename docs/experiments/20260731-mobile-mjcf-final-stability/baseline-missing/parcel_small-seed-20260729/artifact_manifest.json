@@ -1,0 +1,10 @@
+{
+  "provenance": "Rendered directly from one continuous Genesis simulation state",
+  "synthetic_or_reconstructed": false,
+  "key_frames": [],
+  "full_run_video": null,
+  "structured_result": "mobile_mjcf_pipeline_result.json",
+  "generated_robot_asset": "generated_assets/panda_planar_official_gripper.xml",
+  "upstream_credit": "https://github.com/wangxunx/franka_fruit_pick_demo",
+  "upstream_commit": "64ae838"
+}

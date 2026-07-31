@@ -249,6 +249,13 @@ seed 的实验回合。它不是在同一连续场景中对已经掉落的物体
 最终放置误差 10.15 mm。设计、失败迭代、关键帧和 66 秒完整视频见
 [`docs/supported_carry_success_20260730.md`](docs/supported_carry_success_20260730.md)。
 
+2026-07-31 的最终多物体稳定性评测共保留 17 次真实物理仿真：15 次成功，
+样本成功率 88.24%，95% Wilson 区间为 65.66%–96.71%。小件、标准件、宽件
+和 200 g 重包裹均为 3/3；120 g 高纸盒为 3/5，两次失败均发生在目标端从
+托盘卸载时。报告不将 3/3 宣称为普遍 100% 鲁棒性。完整试验表、原始 JSON
+和日志见
+[`docs/final_multiobject_stability_20260731.md`](docs/final_multiobject_stability_20260731.md)。
+
 运行任务级约束模式批量对照：
 
 ```bash

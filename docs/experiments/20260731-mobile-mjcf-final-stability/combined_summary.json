@@ -1,0 +1,96 @@
+{
+  "date": "2026-07-31",
+  "backend": "AMD Radeon gfx1100 / ROCm / Genesis GPU",
+  "evaluation_mode": "single_scene_planar_mjcf_physical_contact",
+  "task": "bedside_table_to_coffee_table",
+  "object_attachment_or_latch": false,
+  "total_trials": 17,
+  "successful_trials": 15,
+  "transport_success_rate": 0.8823529411764706,
+  "transport_success_wilson_95": [
+    0.6566364940511412,
+    0.9671202262362074
+  ],
+  "mean_successful_placement_error_mm": 11.477907452111443,
+  "max_successful_placement_error_mm": 18.69845949113369,
+  "new_trials_executed_20260731": 14,
+  "new_trial_runtime_seconds": {
+    "total": 1546.55324585177,
+    "mean": 110.46808898941215,
+    "min": 77.59144114516675,
+    "max": 170.19512293394655
+  },
+  "per_object": {
+    "parcel_small": {
+      "mass_kg": 0.025,
+      "successful_trials": 3,
+      "total_trials": 3,
+      "success_rate": 1.0,
+      "success_wilson_95": [
+        0.4385029682449546,
+        1.0
+      ],
+      "mean_successful_placement_error_mm": 14.225460588932037
+    },
+    "parcel_medium": {
+      "mass_kg": 0.04,
+      "successful_trials": 3,
+      "total_trials": 3,
+      "success_rate": 1.0,
+      "success_wilson_95": [
+        0.4385029682449546,
+        1.0
+      ],
+      "mean_successful_placement_error_mm": 9.964042420809468
+    },
+    "parcel_wide": {
+      "mass_kg": 0.09,
+      "successful_trials": 3,
+      "total_trials": 3,
+      "success_rate": 1.0,
+      "success_wilson_95": [
+        0.4385029682449546,
+        1.0
+      ],
+      "mean_successful_placement_error_mm": 14.00938288619121
+    },
+    "carton_tall": {
+      "mass_kg": 0.12,
+      "successful_trials": 3,
+      "total_trials": 5,
+      "success_rate": 0.6,
+      "success_wilson_95": [
+        0.2307242812760128,
+        0.882379225767352
+      ],
+      "mean_successful_placement_error_mm": 6.170227813223998,
+      "failure_count": 2,
+      "failure_stage": "unload_from_support",
+      "failure_reason": "payload_lost_while_unloading_support"
+    },
+    "package_heavy": {
+      "mass_kg": 0.2,
+      "successful_trials": 3,
+      "total_trials": 3,
+      "success_rate": 1.0,
+      "success_wilson_95": [
+        0.4385029682449546,
+        1.0
+      ],
+      "mean_successful_placement_error_mm": 13.020423551400503
+    }
+  },
+  "source_evidence": [
+    "../20260730-mobile-mjcf-supported-carry-v8",
+    "baseline-missing/batch_summary.json",
+    "new-seeds/batch_summary.json",
+    "tall-targeted/batch_summary.json"
+  ],
+  "limitations": [
+    "The four 3/3 object results have wide confidence intervals because n=3.",
+    "Tall-carton unloading is not yet robust: 3/5 trials succeeded.",
+    "The support tray is collision-based but position controlled.",
+    "The planar base is position controlled rather than wheel-ground dynamic.",
+    "No real-robot sim-to-real validation has been performed."
+  ]
+}

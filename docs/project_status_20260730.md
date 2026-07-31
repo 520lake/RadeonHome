@@ -247,4 +247,13 @@ payload-offset compensation. The previously failing 120 g tall carton and
 also remains successful. A real 66 s heavy-package video and all structured
 results are documented in
 [the supported-carry success report](supported_carry_success_20260730.md).
+
+The final multi-object stability evaluation now contains 17 physical-contact
+trials across five controlled package profiles. Fifteen completed the full
+task (88.24%; 95% Wilson interval 65.66%–96.71%). Small, medium, wide, and
+200 g heavy packages each completed 3/3 trials. The 120 g tall carton completed
+3/5; both failures occurred during destination-side unloading from the support
+tray, after successful grasp and transport. This identifies a narrow remaining
+controller problem instead of a navigation or loaded-transport failure. See
+[the final bilingual stability report](final_multiobject_stability_20260731.md).
 - [Bilingual evaluation report](evaluation_report_bilingual.md)
