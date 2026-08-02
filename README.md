@@ -5,6 +5,8 @@
 > [Current Progress and Remaining Work](docs/SUBMISSION_STATUS.md) ·
 > [Final ROCm benchmark](docs/final_rocm_benchmark_20260802.md)
 
+**最终演示视频：** [4 分 17 秒英文旁白＋中英双语字幕](output/video/RadeonHome_Track3_Demo_20260802.mp4)
+
 **面向家庭桌面的语言引导、多步骤机械臂操作与失败恢复系统**
 
 ## Competition highlights

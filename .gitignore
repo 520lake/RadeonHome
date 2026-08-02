@@ -3,8 +3,11 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
+.playwright-cli/
 .venv/
 tmp/
+output/playwright/
+output/submission_video/
 outputs/
 datasets/
 checkpoints/

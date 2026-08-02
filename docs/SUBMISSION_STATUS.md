@@ -20,10 +20,10 @@ Last updated: 2026-08-02
 
 ## Required before official final PR
 
-- [ ] Record/edit a 3–5 minute English demonstration video: cloud launch,
+- [x] Record/edit a 3–5 minute English demonstration video: cloud launch,
   local Qwen/dashboard, live RGB/depth, physical run, ROCm telemetry, and an
   honest failure/limitation segment.
-- [ ] Add final video and PDF links to this repository (avoid committing large
+- [x] Add final video and PDF links to this repository (avoid committing large
   editable source footage if GitHub limits are exceeded).
 - [ ] Create the English official PR in the AMD contest fork with title:
   `Track 3, Wang Xunx, RadeonHome`.
@@ -42,5 +42,7 @@ Last updated: 2026-08-02
 
 The project is ready to open a **draft** official PR now, because the source,
 reproduction instructions, technical report, and real evidence are present.
-It is ready to mark the PR final after the 3–5 minute video is linked and
-verified. The matched ablation and technical-report PDF are complete.
+The repository release package is complete: source, reproduction README,
+structured evidence, matched ablation, technical-report PDF, and the verified
+4:17 demo video are linked. The remaining external action is to create or mark
+ready the official AMD contest PR.

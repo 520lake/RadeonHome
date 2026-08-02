@@ -8,6 +8,9 @@ and the robot carries and releases it at a requested destination.
 This repository contains the source code, reproducibility instructions, raw
 structured results, videos, and evaluation disclosures for the project.
 
+**Final demo:** [watch the 4:17 English-narrated, bilingual-captioned Track 3
+video](output/video/RadeonHome_Track3_Demo_20260802.mp4).
+
 ## Demonstrated capabilities
 
 - Natural-language task interpretation with a local `Qwen/Qwen3-4B` service;
@@ -112,6 +115,8 @@ time and displays live Genesis RGB/depth previews, then the resulting video.
 
 - [Technical Report](docs/TECHNICAL_REPORT.md)
 - [Technical Report PDF](output/pdf/RadeonHome_Technical_Report_20260802.pdf)
+- [Final 4:17 Demo Video](output/video/RadeonHome_Track3_Demo_20260802.mp4)
+- [Demo video provenance and storyboard](docs/DEMO_VIDEO.md)
 - [Progress / remaining work](docs/SUBMISSION_STATUS.md)
 - [ROCm benchmark](docs/final_rocm_benchmark_20260802.md)
 - [Matched carry/slip ablation](docs/ablation_20260802.md)

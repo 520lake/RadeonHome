@@ -76,6 +76,7 @@ control steps/s, with raw samples committed under `results/`.
 - Real Genesis RGB/depth/video artifacts and structured physical results
 - ROCm benchmark and retained failure evidence
 - Matched carry/slip ablation with all six raw trial results
+- [4:17 English-narrated bilingual demo video](../output/video/RadeonHome_Track3_Demo_20260802.mp4)
 
 ## 7. Limitations and next steps
 
