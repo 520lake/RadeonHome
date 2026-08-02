@@ -36,7 +36,7 @@ CUES = [
     ("SYSTEM", "architecture", "Local Qwen3-4B explains the intent, but it is not allowed to send robot joint commands.", "本地 Qwen3-4B 负责解释意图，但不允许直接发送机器人关节命令。"),
     ("SYSTEM", "architecture", "A validated task schema, A-star room planner, docking transform, and physical Franka controller execute the task.", "经验证的任务模式、A 星室内规划、停靠坐标变换和 Franka 物理控制器共同执行任务。"),
     ("SYSTEM", "architecture", "Success requires bilateral finger contact, payload retention, and verified placement. No weld, latch, teleport, or programmatic attachment is used.", "成功必须同时满足双侧手指接触、物体保持和放置验证。不使用焊接、锁定、瞬移或程序化附着。"),
-    ("INTERFACE", "dashboard_ready", "The local control center confirms that the semantic map is loaded and Qwen is online.", "本地控制中心确认语义地图已加载，且 Qwen 已在线。"),
+    ("RADEON CLOUD", "radeon_cloud_rocm_terminal", "Radeon Cloud runs the final pipeline. The terminal verifies AMD Radeon, HIP PyTorch, and Genesis before execution.", "最终管线运行在 Radeon Cloud。终端在执行前验证 AMD Radeon、HIP PyTorch 和 Genesis。"),
     ("INTERFACE", "dashboard_plan", "The command is parsed into a constrained pick-and-place task before any physical motion begins.", "在任何物理运动开始之前，指令先被解析为受约束的抓取放置任务。"),
     ("INTERFACE", "dashboard_plan", "The preview displays the semantic docks and the complete pickup and delivery route for auditability.", "预览界面展示语义停靠点以及完整的取货和送达路线，便于审核。"),
     ("REAL GENESIS RUN", "simulation", "This is the latest real Radeon Cloud run, using seed twenty twenty-six zero seven zero seven and the official Franka collision asset.", "这是最新的 Radeon Cloud 真实运行，使用种子 20260707 和官方 Franka 碰撞资产。"),
@@ -202,6 +202,8 @@ def base_for(visual: str) -> Image.Image:
         return architecture_base()
     if visual.startswith("dashboard_"):
         return fit_image(SOURCE / f"{visual}.png")
+    if visual == "radeon_cloud_rocm_terminal":
+        return fit_image(SOURCE / "radeon_cloud_rocm_terminal.png")
     if visual == "evidence_grasp":
         return evidence_base("03_grasp.png")
     if visual == "evidence_lift":

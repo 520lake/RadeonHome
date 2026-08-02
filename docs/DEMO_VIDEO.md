@@ -1,29 +1,31 @@
 # RadeonHome Track 3 Demo Video
 
-[Watch or download the final 4:54 bilingual demo](../output/video/RadeonHome_Track3_Demo_20260802.mp4)
+[Watch or download the final 4:58 bilingual demo](../output/video/RadeonHome_Track3_Demo_20260802.mp4)
 
 - Team: `lake`
 - Team member: `王苏湖`
+- Recording and human-voice instructions: [VIDEO_RECORDING_GUIDE.md](VIDEO_RECORDING_GUIDE.md)
 
 ## Delivery specification
 
-- Duration: 294.44 seconds (4 minutes 54 seconds)
+- Duration: 298.25 seconds (4 minutes 58 seconds)
 - Video: H.264, 1280x720, 30 fps
 - Audio: English neural narration, AAC mono, 48 kHz
 - Captions: burned-in English and Simplified Chinese, 34 cues
-- File size: approximately 10.8 MB
-- SHA-256: `409c14117ec093076a9d492b915fda8fe5bb1ba5789e79ccd63dd24c4a60e12f`
+- File size: approximately 11.1 MB
+- SHA-256: `3ca0c624a931ab4858f16861374c81f34e4eb524129431c3331d9ee0fd78d90b`
 
 ## Storyboard
 
 1. Application and system architecture
 2. Local Qwen safety boundary and deterministic task schema
-3. Live control center, semantic map, and planned route
-4. Latest real Genesis run: navigation, physical grasp, transport, and place
-5. Task-consistent RGB, depth, contact, placement, and JSON evidence
-6. Final Radeon/ROCm video-on and video-off benchmark
-7. Matched carry/slip ablation, including the retained negative result
-8. Limitations, open-source materials, and conclusion
+3. Radeon Cloud terminal proof, ROCm device output, and runtime versions
+4. Live control center, semantic map, and planned route
+5. Latest real Genesis run: navigation, physical grasp, transport, and place
+6. Task-consistent RGB, depth, contact, placement, and JSON evidence
+7. Final Radeon/ROCm video-on and video-off benchmark
+8. Matched carry/slip ablation, including the retained negative result
+9. Limitations, open-source materials, and conclusion
 
 ## Evidence provenance
 
