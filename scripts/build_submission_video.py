@@ -1,8 +1,8 @@
 """Build the bilingual 3-5 minute RadeonHome submission video.
 
 The source simulation clip, RGB/depth frames, and dashboard screenshots are
-all retained under ``docs/demo``. English narration is synthesized locally by
-macOS ``say``; bilingual captions are rendered into every segment with Pillow.
+all retained under ``docs/demo``. English narration prefers a neural Edge TTS
+voice and falls back to macOS ``say``; bilingual captions are burned in.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import textwrap
 
 from PIL import Image, ImageDraw, ImageFont
@@ -29,7 +30,7 @@ FONT_CJK = "/System/Library/Fonts/Supplemental/Arial Unicode.ttf"
 
 
 CUES = [
-    ("INTRO", "title", "RadeonHome is a failure-aware mobile manipulation system for small home spaces.", "RadeonHome 是面向小型家庭空间的故障感知移动操作系统。"),
+    ("INTRO", "title", "RadeonHome is a household mobile robot system that understands where an object belongs, navigates to it, physically grasps it, and verifies delivery.", "RadeonHome 是家庭移动机器人系统：理解物体应放在哪里，自主导航、物理抓取并验证送达。"),
     ("INTRO", "title", "It runs Genesis on an AMD Radeon GPU through ROCm. Every simulator clip in this video comes from a recorded physical experiment.", "系统通过 ROCm 在 AMD Radeon GPU 上运行 Genesis。视频中每段仿真画面都来自真实记录的物理实验。"),
     ("SYSTEM", "architecture", "A user gives a natural-language request, such as placing household trash in the trash bin.", "用户输入自然语言任务，例如将生活垃圾放入垃圾桶。"),
     ("SYSTEM", "architecture", "Local Qwen3-4B explains the intent, but it is not allowed to send robot joint commands.", "本地 Qwen3-4B 负责解释意图，但不允许直接发送机器人关节命令。"),
@@ -46,17 +47,20 @@ CUES = [
     ("REAL GENESIS RUN", "simulation", "At the trash bin, a payload-aware release target compensates for the measured object offset before opening the fingers.", "到达垃圾桶后，负载感知释放目标会在张开夹爪前补偿已测量的物体偏移。"),
     ("REAL GENESIS RUN", "simulation", "The run completes only after the object settles below the bin rim and all physical checks pass.", "只有当物体在桶沿下方稳定，且所有物理检查通过后，运行才会标记完成。"),
     ("MEASURED EVIDENCE", "evidence_grasp", "The same run records RGB frames, metric depth arrays, contact data, the MP4, and a structured JSON result.", "同一次运行同时记录 RGB 帧、米制深度数组、接触数据、MP4 和结构化 JSON 结果。"),
-    ("MEASURED EVIDENCE", "evidence_lift", "This trial recorded forty-three contact samples, a lift of zero point one eight meters, and three thousand five hundred forty-one control steps.", "本次试验记录了 43 个接触样本、0.18 米提升高度和 3541 个控制步。"),
-    ("MEASURED EVIDENCE", "evidence_place", "Grasp, payload retention, and placement all passed. Final horizontal placement error was sixteen point three millimeters.", "抓取、载荷保持和放置全部通过。最终水平放置误差为 16.3 毫米。"),
-    ("AMD ROCm", "performance", "The final metrics-only pipeline completed in seventy-one point four seconds at forty-nine point six control steps per second.", "最终无视频指标管线用时 71.4 秒，吞吐量为每秒 49.6 个控制步。"),
-    ("AMD ROCm", "performance", "With video recording enabled, the same task completed in ninety-four point seven seconds at thirty-seven point four steps per second and produced three hundred thirty-one frames.", "开启视频后，同一任务用时 94.7 秒，吞吐量为每秒 37.4 步，并生成 331 帧。"),
-    ("AMD ROCm", "performance", "Peak video-run memory was about nine point three gigabytes, with thirty-five percent mean GPU utilization and seventy-eight watts peak power.", "视频运行峰值显存约 9.3 GB，平均 GPU 利用率 35%，峰值功耗 78 瓦。"),
+    ("MEASURED EVIDENCE", "evidence_lift", "This collision-corrected trial recorded forty-three contact samples, a physical lift, and three thousand five hundred sixty-nine control steps.", "本次碰撞修正试验记录了 43 个接触样本、真实物理提升和 3569 个控制步。"),
+    ("MEASURED EVIDENCE", "evidence_place", "Grasp, payload retention, and placement all passed. Final horizontal placement error was fifteen point five millimeters.", "抓取、载荷保持和放置全部通过。最终水平放置误差为 15.5 毫米。"),
+    ("AMD ROCm", "performance", "The collision-corrected metrics-only pipeline completed in seventy-three point three seconds at forty-eight point seven control steps per second.", "碰撞修正后的无视频管线用时 73.3 秒，吞吐量为每秒 48.7 个控制步。"),
+    ("AMD ROCm", "performance", "With video enabled, the same task completed in ninety-three point three seconds at thirty-eight point three steps per second and produced three hundred thirty-three frames.", "开启视频后，同一任务用时 93.3 秒，吞吐量为每秒 38.3 步，并生成 333 帧。"),
+    ("AMD ROCm", "performance", "Peak video-run memory was about nine point three gigabytes, with thirty-three point three percent mean GPU utilization and seventy-eight watts peak power.", "视频运行峰值显存约 9.3 GB，平均 GPU 利用率 33.3%，峰值功耗 78 瓦。"),
+    ("MOBILE ASSET MIGRATION", "migration", "A fixed-base Franka asset cannot safely become a mobile robot by adding translation joints alone. Its tabletop mounting collision blocks valid room motion.", "固定式 Franka 不能只添加平移关节就变成移动机器人：桌面安装碰撞体会阻挡合法移动。"),
+    ("MOBILE ASSET MIGRATION", "migration", "RadeonHome replaces only the fixed mounting shell with a ground-level chassis proxy aligned to the navigation radius, while preserving the arm, hand, and fingertip collisions.", "RadeonHome 仅将固定安装壳替换为与导航半径对齐的地面底盘代理，并保留机械臂、手掌和指尖碰撞。"),
+    ("MOBILE ASSET MIGRATION", "migration", "Three failed geometries were retained as regression evidence. The final ground-level proxy achieved a complete successful task with near-zero docking error.", "三种失败几何被保留为回归证据。最终地面代理完成全流程，停靠误差接近于零。"),
     ("ABLATION", "ablation", "We also ran a matched ablation using the same two seeds, the same two-hundred-gram package, and the same navigation and transport settings.", "我们还使用相同的两个种子、相同的 200 克包裹和相同的导航运输参数进行了配对消融。"),
     ("ABLATION", "ablation", "Suspended gripper-only carry succeeded in two out of two trials.", "纯夹爪悬空运输在两次试验中全部成功。"),
     ("ABLATION", "ablation", "Support-tray carry failed in both trials with slip monitoring on, and also failed in both trials with monitoring off.", "托盘运输在开启滑移检测时两次均失败，关闭检测后两次仍失败。"),
     ("ABLATION", "ablation", "All four failures happened while unloading from the support. We keep this negative result and do not claim the tray is currently better.", "四次失败都发生在从托盘卸载时。我们保留这一负结果，不宣称当前托盘方案更好。"),
     ("RESULT", "dashboard_completed", "The dashboard links the completed route, the physical result, the simulation video, and the final RGB and depth evidence.", "控制面板将完整路线、物理结果、仿真视频以及最终 RGB 和深度证据连接起来。"),
-    ("RESULT", "dashboard_completed_media", "Across the retained multi-object evaluation, RadeonHome completed fifteen of seventeen physical-contact tasks, including the two disclosed tall-carton failures.", "在保留的多物体评测中，RadeonHome 完成了 17 个物理接触任务中的 15 个，包括披露的两次高纸盒失败。"),
+    ("RESULT", "dashboard_completed_media", "The earlier multi-object campaign completed fifteen of seventeen tasks. Because it predates the mobile-collision correction, RadeonHome reports it separately from the final corrected run.", "早期多物体评测完成了 17 次中的 15 次。由于它早于移动碰撞修正，项目将其与最终修正实验分开报告。"),
     ("LIMITATIONS", "close", "Current semantic locations use simulator ground truth, and the base is planar position-controlled rather than a wheel-dynamics sim-to-real claim.", "当前语义位置使用仿真器真值，底盘为平面位置控制，不宣称轮式动力学仿真到现实迁移。"),
     ("OPEN SOURCE", "close", "The repository includes source code, reproduction commands, raw successful and failed JSON, the ROCm benchmark, the ablation, and the technical report.", "仓库包含源代码、复现命令、成功与失败原始 JSON、ROCm 基准、消融实验和技术报告。"),
     ("THANK YOU", "close", "RadeonHome demonstrates an auditable path from language to navigation, physical grasping, transport, placement, and honest failure analysis on AMD Radeon and ROCm.", "RadeonHome 展示了在 AMD Radeon 和 ROCm 上从语言到导航、物理抓取、运输、放置和诚实失败分析的可审核链路。"),
@@ -104,11 +108,12 @@ def title_base() -> Image.Image:
     draw = ImageDraw.Draw(image)
     draw.rounded_rectangle((90, 95, 1190, 610), radius=28, fill="#101f36", outline="#2f70c9", width=3)
     draw.text((140, 155), "RadeonHome", font=font(FONT_BOLD, 68), fill="#ffffff")
-    draw.text((143, 245), "Failure-Aware Mobile Manipulation", font=font(FONT_BOLD, 34), fill="#7fdbca")
-    draw.text((143, 300), "AMD Radeon / ROCm Track 3 - Physical AI", font=font(FONT_EN, 29), fill="#b8ccdf")
-    draw.rounded_rectangle((143, 382, 620, 462), radius=14, fill="#ec7a2d")
-    draw.text((174, 404), "Language -> Navigation -> Grasp -> Place", font=font(FONT_BOLD, 22), fill="#10121a")
-    draw.text((143, 500), "Wang Xunx  |  2026-08-02", font=font(FONT_EN, 22), fill="#91a8c2")
+    draw.text((143, 242), "From a household request", font=font(FONT_BOLD, 34), fill="#7fdbca")
+    draw.text((143, 286), "to verified physical delivery", font=font(FONT_BOLD, 34), fill="#7fdbca")
+    draw.text((143, 342), "Mobile Franka  |  Genesis  |  AMD Radeon / ROCm", font=font(FONT_EN, 25), fill="#b8ccdf")
+    draw.rounded_rectangle((143, 407, 790, 474), radius=14, fill="#ec7a2d")
+    draw.text((174, 427), "Understand  ->  Navigate  ->  Grasp  ->  Verify", font=font(FONT_BOLD, 21), fill="#10121a")
+    draw.text((143, 516), "Team lake  |  王苏湖  |  Track 3 Physical AI", font=font(FONT_CJK, 22), fill="#91a8c2")
     return image
 
 
@@ -169,10 +174,24 @@ def evidence_base(rgb_name: str) -> Image.Image:
 
 
 def close_base() -> Image.Image:
-    image = title_base()
+    image = Image.new("RGB", (WIDTH, HEIGHT), "#081426")
     draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((720, 375, 1120, 480), radius=16, fill="#2f70c9")
-    draw.text((765, 402), "github.com/520lake/RadeonHome", font=font(FONT_BOLD, 19), fill="#ffffff")
+    draw.text((85, 82), "RadeonHome", font=font(FONT_BOLD, 58), fill="#ffffff")
+    draw.text((88, 160), "A household request becomes auditable robot action.", font=font(FONT_BOLD, 30), fill="#7fdbca")
+    items = [
+        "Collision-aware mobile Franka migration",
+        "Physical grasp, transport, and placement checks",
+        "Exact RGB-D, MP4, JSON, and ROCm evidence",
+    ]
+    for index, item in enumerate(items):
+        y = 245 + index * 62
+        draw.ellipse((90, y + 3, 108, y + 21), fill="#ec7a2d")
+        draw.text((130, y), item, font=font(FONT_EN, 25), fill="#d9e5f2")
+    # Keep the submission URL above the caption safe area so it remains visible
+    # throughout the closing narration.
+    draw.rounded_rectangle((82, 421, 1198, 521), radius=18, fill="#2f70c9")
+    draw.text((120, 437), "SOURCE  +  REPRODUCTION  +  RAW EVIDENCE", font=font(FONT_BOLD, 20), fill="#bfe1ff")
+    draw.text((120, 473), "github.com/520lake/RadeonHome", font=font(FONT_BOLD, 30), fill="#ffffff")
     return image
 
 
@@ -195,10 +214,10 @@ def base_for(visual: str) -> Image.Image:
             ["Metric", "Video off", "Video on"],
             [
                 ["Outcome", "Success", "Success"],
-                ["Wall time", "71.36 s", "94.74 s"],
-                ["Throughput", "49.62 steps/s", "37.38 steps/s"],
-                ["Peak VRAM", "8,861 MiB", "9,310 MiB"],
-                ["Mean / peak power", "29.76 / 45 W", "54.43 / 78 W"],
+                ["Wall time", "73.32 s", "93.25 s"],
+                ["Throughput", "48.68 steps/s", "38.26 steps/s"],
+                ["Peak VRAM", "8,862 MiB", "9,310 MiB"],
+                ["Mean / peak power", "30.40 / 50 W", "55.19 / 78 W"],
             ],
             "#2f70c9",
         )
@@ -212,6 +231,17 @@ def base_for(visual: str) -> Image.Image:
                 ["Support + slip off", "0 / 2", "Lost while unloading"],
             ],
             "#ec7a2d",
+        )
+    if visual == "migration":
+        return table_base(
+            "Fixed Franka -> Safe Mobile Manipulator",
+            ["Migration geometry", "Observed result", "Diagnosis"],
+            [
+                ["Fixed link0 shell", "0.514 / 0.420 m", "False dock collision"],
+                ["Root-height proxy", "1.224 m early stop", "Wrong collision height"],
+                ["Ground chassis proxy", "Full success", "Dock error ~0"],
+            ],
+            "#2f70c9",
         )
     if visual == "close":
         return close_base()
@@ -290,8 +320,32 @@ def render_simulation(index: int, section: str, english: str, chinese: str, audi
     return segment
 
 
+def synthesize_narration(index: int, text: str) -> Path:
+    edge_tts = Path(sys.executable).with_name("edge-tts")
+    if edge_tts.is_file():
+        audio = BUILD / f"narration-{index:02d}.mp3"
+        run(
+            [
+                str(edge_tts),
+                "--voice",
+                "en-US-AndrewNeural",
+                "--rate=-5%",
+                "--text",
+                text,
+                "--write-media",
+                str(audio),
+            ]
+        )
+        return audio
+    if shutil.which("say") is None:
+        raise SystemExit("Install edge-tts or run on macOS with the say command")
+    audio = BUILD / f"narration-{index:02d}.aiff"
+    run(["say", "-v", "Samantha", "-r", "142", "-o", str(audio), text])
+    return audio
+
+
 def main() -> None:
-    for executable in ("ffmpeg", "ffprobe", "say"):
+    for executable in ("ffmpeg", "ffprobe"):
         if shutil.which(executable) is None:
             raise SystemExit(f"Missing required executable: {executable}")
     result = json.loads((RUN / "mobile_mjcf_pipeline_result.json").read_text())
@@ -302,8 +356,7 @@ def main() -> None:
 
     prepared = []
     for index, (section, visual, english, chinese) in enumerate(CUES):
-        audio = BUILD / f"narration-{index:02d}.aiff"
-        run(["say", "-v", "Samantha", "-r", "142", "-o", str(audio), english])
+        audio = synthesize_narration(index, english)
         duration = probe_duration(audio) + 0.45
         prepared.append((index, section, visual, english, chinese, audio, duration))
 

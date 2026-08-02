@@ -26,7 +26,7 @@ Last updated: 2026-08-02
 - [x] Add final video and PDF links to this repository (avoid committing large
   editable source footage if GitHub limits are exceeded).
 - [ ] Create the English official PR in the AMD contest fork with title:
-  `Track 3, Wang Xunx, RadeonHome`.
+  `Track 3, lake, RadeonHome`.
 
 ## Valuable improvements if time permits
 

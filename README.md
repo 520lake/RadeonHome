@@ -6,7 +6,8 @@
 | --- | --- |
 | Competition | AMD AI DevMaster Hackathon 2026 |
 | Track | Track 3 - Physical AI Challenge |
-| Applicant | Wang Xunx |
+| Team | lake |
+| Team member | 王苏湖 |
 | Application | RadeonHome |
 | Platform | Radeon Cloud, one AMD Radeon `gfx1100` GPU, ROCm/HIP 7.2 |
 | Scope | Genesis simulation; no real-robot or sim-to-real claim |
@@ -34,11 +35,21 @@ Video provenance, encoding details, checksum, and storyboard are documented in
 
 1. Watch the [4:17 complete-workflow video](output/video/RadeonHome_Track3_Demo_20260802.mp4).
 2. Read the verified-result and limitation tables below.
-3. Open the [three-page technical report](output/pdf/RadeonHome_Technical_Report_20260802.pdf).
+3. Open the [technical report](output/pdf/RadeonHome_Technical_Report_20260802.pdf).
 4. Inspect the retained successful and failed JSON under `results/` and
    `docs/experiments/`.
 5. Reproduce one end-to-end physical-contact run with the command in
    [Quick reproduction](#quick-reproduction).
+
+## Real simulator evidence
+
+These frames come from the same collision-corrected Radeon Cloud run as the
+final JSON and MP4. The table now starts in front of the mobile root rather
+than intersecting the fixed-base Franka mounting geometry.
+
+| Physical lift | Verified placement |
+| --- | --- |
+| ![Collision-corrected physical lift](docs/demo/latest_dashboard_run/04_physical_lift.png) | ![Verified placement](docs/demo/latest_dashboard_run/08_released_and_settled.png) |
 
 ## Verified results
 
@@ -46,13 +57,16 @@ Video provenance, encoding details, checksum, and storyboard are documented in
 
 | Evaluation | Result | Evidence boundary |
 | --- | ---: | --- |
-| Multi-object physical-contact tasks | 15/17 (88.24%) | Five controlled box-like profiles, 25-200 g |
-| 95% Wilson interval | 65.66%-96.71% | Sample uncertainty is retained |
-| Mean successful placement error | 11.48 mm | Horizontal error, successful trials only |
+| Collision-corrected multi-object smoke test | 5/5 | Five profiles, 25-200 g; one seed per profile |
+| Mean corrected placement error | 12.14 mm | Horizontal error across the five successful trials |
 | Latest dashboard run | Success | Grasp, retention, and placement all passed |
-| Latest placement error | 16.27 mm | Seed `20260707`, `trash` to `trash_bin` |
+| Latest placement error | 15.52 mm | Seed `20260707`, `trash` to `trash_bin` |
+| Historical pre-migration evaluation | 15/17 (88.24%) | Reported separately; not a corrected-geometry result |
 
-The two multi-object failures are retained tall-carton unloading failures. A
+The corrected 5/5 result is a targeted engineering regression, not a broad
+statistical claim. Raw trials and three failed collision layouts are retained
+in the [mobile asset migration report](docs/mobile_asset_migration_20260802.md).
+The two historical multi-object failures were tall-carton unloading failures. A
 separate matched heavy-package ablation found that lifted gripper-only carry
 passed 2/2 trials, while support-tray carry passed 0/2 both with and without
 slip monitoring. This negative result localizes the current support branch's
@@ -67,17 +81,17 @@ service remained resident.
 
 | Metric | Video off | Video on |
 | --- | ---: | ---: |
-| End-to-end wall time | 71.36 s | 94.74 s |
-| Control steps | 3,541 | 3,541 |
-| Control throughput | 49.62 steps/s | 37.38 steps/s |
-| Recorded frames | 0 | 331 |
-| Mean / peak GPU utilization | 49.33% / 95% | 35.09% / 65% |
-| Peak VRAM used | 8,861.34 MiB | 9,309.69 MiB |
-| Mean / peak power | 29.76 / 45 W | 54.43 / 78 W |
+| End-to-end wall time | 73.32 s | 93.25 s |
+| Control steps | 3,569 | 3,568 |
+| Control throughput | 48.68 steps/s | 38.26 steps/s |
+| Recorded frames | 0 | 333 |
+| Mean / peak GPU utilization | 50.24% / 96% | 33.33% / 71% |
+| Peak VRAM used | 8,862.33 MiB | 9,309.69 MiB |
+| Mean / peak power | 30.40 / 50 W | 55.19 / 78 W |
 | Physical outcome | Success | Success |
 
 Raw telemetry and physical results are committed under
-[`results/final_rocm_benchmark_20260802/`](results/final_rocm_benchmark_20260802/).
+[`results/final_mobile_migration_rocm_20260802/`](results/final_mobile_migration_rocm_20260802/).
 
 ## System architecture
 
@@ -110,16 +124,21 @@ planner, and physical controller remain the execution boundary.
 
 ## Technical contributions
 
-1. **Room-to-MJCF coordinate bridge.** Semantic docking poses are transformed
-   into the official Franka MJCF world frame with generated planar root joints.
-2. **Physical-contact success criteria.** Claims require bilateral finger
+1. **Safe fixed-to-mobile Franka migration.** RadeonHome generates planar root
+   joints, replaces only the fixed tabletop-mount collision with a ground-level
+   chassis proxy aligned to the planner radius, and preserves arm, hand, and
+   official fingertip collisions. Three failed geometries are retained as
+   regression evidence.
+2. **Room-to-MJCF coordinate bridge.** Semantic docking poses are transformed
+   into the Franka MJCF world frame with generated planar root joints.
+3. **Physical-contact success criteria.** Claims require bilateral finger
    contact, measured lift, payload retention, and verified containment. No
    weld, latch, teleport, or programmatic payload attachment is used.
-3. **Failure-aware transport.** Hand-relative drift checkpoints, stationary
+4. **Failure-aware transport.** Hand-relative drift checkpoints, stationary
    regrip, and explicit failure reasons make transport auditable.
-4. **Task-consistent evidence.** Live RGB, depth, MP4, contact measurements,
+5. **Task-consistent evidence.** Live RGB, depth, MP4, contact measurements,
    and JSON are generated by the same continuous simulator execution.
-5. **Honest matched ablation.** Failed support-tray variants and wide
+6. **Honest matched ablation.** Failed support-tray variants and wide
    confidence intervals are retained instead of being removed from results.
 
 ## Dataset and evaluation inputs
@@ -332,7 +351,9 @@ output/video/      Final 4:17 demonstration video
   inflated navigation grid; this is not a wheel-dynamics sim-to-real claim.
 - The current evaluation covers controlled box-like objects, not arbitrary
   household geometry.
-- Tall-carton unloading succeeded in 3/5 retained trials.
+- In the historical pre-migration campaign, tall-carton unloading succeeded in
+  3/5 retained trials. The collision-corrected one-seed-per-profile regression
+  now passes all 5/5 profiles; broader repeated-seed testing remains future work.
 - The collision support branch failed the matched heavy-package ablation and
   remains experimental.
 - Two-seed and three-seed groups are engineering repeatability evidence, not
@@ -342,7 +363,7 @@ output/video/      Final 4:17 demonstration video
 
 ## Team contribution
 
-**Wang Xunx** - application direction, system integration, Radeon Cloud
+**王苏湖** (team **lake**) - application direction, system integration, Radeon Cloud
 experiments, evaluation, documentation, and submission. AI-assisted
 implementation was reviewed through committed tests and recorded experiments.
 
@@ -355,10 +376,11 @@ implementation was reviewed through committed tests and recorded experiments.
 - [ROCm benchmark](docs/final_rocm_benchmark_20260802.md)
 - [Multi-object physical evaluation](docs/final_multiobject_stability_20260731.md)
 - [Matched ablation](docs/ablation_20260802.md)
+- [Safe fixed-to-mobile Franka migration](docs/mobile_asset_migration_20260802.md)
 - [Submission completion status](docs/SUBMISSION_STATUS.md)
 
 The official pull-request title is:
 
 ```text
-Track 3, Wang Xunx, RadeonHome
+Track 3, lake, RadeonHome
 ```

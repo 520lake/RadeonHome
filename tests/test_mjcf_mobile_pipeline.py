@@ -6,10 +6,13 @@ from radeon_home.mjcf_mobile_pipeline import (
     OBJECT_PROFILES,
     PlanarPose,
     SlipDetector,
+    WORK_SURFACE_NEAR_EDGE_M,
+    WORK_SURFACE_SIZE_M,
     delivery_pose_with_payload_heading,
     docking_pose,
     prepare_planar_franka_mjcf,
     unload_instability_reasons,
+    work_surface_center_local_x,
 )
 
 
@@ -42,6 +45,13 @@ def test_delivery_pose_preserves_loaded_heading() -> None:
     assert delivery.x == 2.0
     assert delivery.y == -2.0
     assert delivery.yaw == pickup.yaw
+
+
+def test_work_surface_starts_beyond_mobile_arm_base() -> None:
+    center = work_surface_center_local_x()
+    near_edge = center - WORK_SURFACE_SIZE_M[0] / 2.0
+    assert math.isclose(near_edge, WORK_SURFACE_NEAR_EDGE_M)
+    assert near_edge >= 0.18
 
 
 def test_object_profiles_have_graspable_geometry_and_requested_variety() -> None:
@@ -133,6 +143,15 @@ def test_prepare_planar_mjcf_preserves_finger_pads(tmp_path: Path) -> None:
     assert link0_collision is not None
     assert link0_collision.attrib["contype"] == "0"
     assert link0_collision.attrib["conaffinity"] == "0"
+    root_proxy = root.find(
+        "./worldbody/body[@name='link0']/geom"
+        "[@name='mobile_root_collision_proxy']"
+    )
+    assert root_proxy is not None
+    assert root_proxy.attrib["type"] == "cylinder"
+    assert root_proxy.attrib["size"] == "0.22 0.10"
+    assert root_proxy.attrib["pos"] == "0 0 -0.65"
+    assert root_proxy.attrib.get("contype") != "0"
     support_tray = root.find(
         "./worldbody/body[@name='link0']/body"
         "[@name='payload_tray_body']/geom"

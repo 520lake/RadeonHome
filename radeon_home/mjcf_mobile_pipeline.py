@@ -190,6 +190,17 @@ def delivery_pose_with_payload_heading(source_zone: str, target_zone: str) -> Pl
     return PlanarPose(target_x, target_y, source.yaw)
 
 
+WORK_SURFACE_SIZE_M = (0.90, 0.80, 0.05)
+WORK_SURFACE_NEAR_EDGE_M = 0.20
+PICKUP_OBJECT_LOCAL_X_M = 0.34
+PLACE_TARGET_LOCAL_X_M = 0.55
+
+
+def work_surface_center_local_x() -> float:
+    """Keep the tabletop entirely in front of the mobile Franka base."""
+    return WORK_SURFACE_NEAR_EDGE_M + WORK_SURFACE_SIZE_M[0] / 2.0
+
+
 def prepare_planar_franka_mjcf(reference_root: Path, output_dir: Path) -> Path:
     """Generate a planar-root copy while preserving official finger geometry."""
     source = reference_root / "assets" / "robots" / "franka" / "panda.xml"
@@ -237,21 +248,36 @@ def prepare_planar_franka_mjcf(reference_root: Path, output_dir: Path) -> Path:
     for attributes in reversed(joints):
         link0.insert(0, ET.Element("joint", attributes))
 
-    # In the fixed-base upstream scene link0 is mounted through the tabletop.
-    # Once link0 becomes position-controlled, retaining that mounting collision
-    # makes the table repel the base before it reaches the calibrated dock.
-    # Disable only this mounting-link collision; all seven arm links, the hand,
-    # official fingertip pads, objects, and furniture remain collidable.
+    # The upstream link0 collision includes fixed tabletop-mounting geometry
+    # and blocks a mobile base long before the visible root reaches furniture.
+    # Replace only that mounting collision with a bounded mobile-root proxy;
+    # all seven arm links, the hand, and the official fingertip pads remain
+    # collidable.
     for geom in link0.findall("geom"):
         if geom.get("mesh") == "link0_c":
             geom.set("contype", "0")
             geom.set("conaffinity", "0")
+    link0.insert(
+        len(joints),
+        ET.Element(
+            "geom",
+            {
+                "name": "mobile_root_collision_proxy",
+                "type": "cylinder",
+                "size": "0.22 0.10",
+                "pos": "0 0 -0.65",
+                "rgba": "0.16 0.22 0.30 0",
+                "friction": "1.0 0.01 0.001",
+                "mass": "0.01",
+            },
+        ),
+    )
 
     # Visual-only mobile pedestal.  Navigation safety is evaluated by the
     # inflated A* footprint, while the official arm/finger collision geometry
     # remains untouched.
     link0.insert(
-        len(joints),
+        len(joints) + 1,
         ET.Element(
             "geom",
             {
@@ -267,7 +293,7 @@ def prepare_planar_franka_mjcf(reference_root: Path, output_dir: Path) -> Path:
         ),
     )
     link0.insert(
-        len(joints) + 1,
+        len(joints) + 2,
         ET.Element(
             "geom",
             {
@@ -1283,19 +1309,24 @@ def _build_scene(
     add_box((0.50, 0.50, 0.75), (-1.55, 0.25, 0.375), obstacle_color)
     add_box((0.50, 0.50, 0.75), (1.55, 0.25, 0.375), obstacle_color)
 
-    table_size = (1.20, 0.80, 0.05)
     table_color = (0.62, 0.47, 0.35, 1.0)
     for frame in (pickup_frame, delivery_frame):
-        center = frame.local_to_world(np.array([0.35, 0.0, 0.725]))
+        center = frame.local_to_world(
+            np.array([work_surface_center_local_x(), 0.0, 0.725])
+        )
         add_box(
-            table_size,
+            WORK_SURFACE_SIZE_M,
             tuple(center),
             table_color,
             euler=(0.0, 0.0, math.degrees(frame.yaw)),
         )
 
     payload_local = np.array(
-        [0.34, -0.08, 0.75 + object_profile.size_xyz_m[2] / 2.0]
+        [
+            PICKUP_OBJECT_LOCAL_X_M,
+            -0.08,
+            0.75 + object_profile.size_xyz_m[2] / 2.0,
+        ]
     )
     payload_world = pickup_frame.local_to_world(payload_local)
     payload = scene.add_entity(
@@ -1315,7 +1346,13 @@ def _build_scene(
         ),
         surface=gs.surfaces.Default(color=object_profile.color_rgba),
     )
-    bowl_local = np.array([0.50, -0.10, 0.75 + assets[PLACE_TARGET].rest_z_offset])
+    bowl_local = np.array(
+        [
+            PLACE_TARGET_LOCAL_X_M,
+            -0.10,
+            0.75 + assets[PLACE_TARGET].rest_z_offset,
+        ]
+    )
     bowl_world = delivery_frame.local_to_world(bowl_local)
     bowl = scene.add_entity(
         morph=gs.morphs.Mesh(
