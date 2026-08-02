@@ -1,5 +1,10 @@
 # RadeonHome
 
+> **Track 3 submission entry points (English):**
+> [Reproducibility README](README_EN.md) · [Technical Report](docs/TECHNICAL_REPORT.md) ·
+> [Current Progress and Remaining Work](docs/SUBMISSION_STATUS.md) ·
+> [Final ROCm benchmark](docs/final_rocm_benchmark_20260802.md)
+
 **面向家庭桌面的语言引导、多步骤机械臂操作与失败恢复系统**
 
 ## Competition highlights
