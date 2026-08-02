@@ -52,6 +52,15 @@ are included rather than removed. The final ROCm video-overhead benchmark uses
 the `trash → trash_bin` task with seed `20260707`; both video-off and video-on
 runs passed all grasp, retention, and placement checks.
 
+A matched two-seed ablation on the 200 g heavy package compared (A) suspended
+gripper-only carry, (B) body-centered support carry with slip monitoring, and
+(C) the same support carry with monitoring disabled. A completed 2/2 tasks;
+B and C each completed 0/2. All four support failures occurred during support
+unloading after a successful initial grasp. Because disabling monitoring did
+not change the outcome, the current bottleneck is the support unloading
+geometry/controller, not the monitoring switch. The complete negative result
+and raw trials are retained in [the ablation report](ablation_20260802.md).
+
 ## 5. AMD Radeon / ROCm utilization
 
 Genesis runs using the AMD GPU backend and ROCm/HIP PyTorch. `rocm-smi` samples
@@ -66,14 +75,17 @@ control steps/s, with raw samples committed under `results/`.
 - Local Qwen service and web dashboard
 - Real Genesis RGB/depth/video artifacts and structured physical results
 - ROCm benchmark and retained failure evidence
+- Matched carry/slip ablation with all six raw trial results
 
 ## 7. Limitations and next steps
 
 The present semantic layer uses simulator ground truth, not a learned RGB-D
 detector. Physical execution in the dashboard currently supports one task at a
 time. The base uses collision-aware planar position control rather than a
-wheel-dynamics claim. Pending work and current experiment status are tracked
-in [SUBMISSION_STATUS.md](SUBMISSION_STATUS.md).
+wheel-dynamics claim. The two-seed ablation is a controlled engineering check,
+not a population estimate, and shows that the support unloading branch still
+needs redesign. Pending work and current experiment status are tracked in
+[SUBMISSION_STATUS.md](SUBMISSION_STATUS.md).
 
 ## 8. Team contribution
 

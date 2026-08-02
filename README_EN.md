@@ -30,6 +30,11 @@ The reference evaluation was run on Radeon Cloud with ROCm 7.2, HIP PyTorch
 benchmark, including raw `rocm-smi` samples and a video-on/off comparison, is
 available in [this report](docs/final_rocm_benchmark_20260802.md).
 
+The controlled heavy-package carry/slip ablation is available in
+[the matched ablation report](docs/ablation_20260802.md). It retains the
+negative result: the current support-tray unloading branch failed both matched
+seeds, while suspended gripper-only carry passed both.
+
 The project relies on the official upstream Franka fruit-pick assets at a
 separate local path. Their provenance and contribution boundary are described
 in [the upstream assessment](docs/upstream_contribution_assessment_20260730.md).
@@ -106,7 +111,9 @@ time and displays live Genesis RGB/depth previews, then the resulting video.
 ## Project materials
 
 - [Technical Report](docs/TECHNICAL_REPORT.md)
+- [Technical Report PDF](output/pdf/RadeonHome_Technical_Report_20260802.pdf)
 - [Progress / remaining work](docs/SUBMISSION_STATUS.md)
 - [ROCm benchmark](docs/final_rocm_benchmark_20260802.md)
+- [Matched carry/slip ablation](docs/ablation_20260802.md)
 - [Multi-object physical stability evidence](docs/final_multiobject_stability_20260731.md)
 - [Competition strategy and public baseline comparison](docs/competition_strategy_20260731.md)

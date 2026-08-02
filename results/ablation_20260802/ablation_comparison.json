@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "experiment": "matched_seed_carry_and_slip_ablation",
+  "object_profile": "package_heavy",
+  "seeds": [
+    20260730,
+    20260731
+  ],
+  "record_video": false,
+  "conditions": [
+    {
+      "condition": "A_gripper_only",
+      "label": "Gripper-only suspended carry",
+      "carry_mode": "lifted",
+      "slip_monitoring_enabled": true,
+      "attempted_trials": 2,
+      "successful_trials": 2,
+      "transport_success_rate": 1.0,
+      "transport_success_wilson_95": [
+        0.3423802239546494,
+        1.0
+      ],
+      "grasp_success_rate": 1.0,
+      "payload_retention_rate": 1.0,
+      "place_success_rate": 1.0,
+      "outcome_counts": {
+        "success": 2
+      },
+      "mean_place_horizontal_error_m": 0.018481887876987457,
+      "mean_trial_runtime_s": 65.37843386852182,
+      "source": "A_gripper_only/batch_summary.json"
+    },
+    {
+      "condition": "B_support_tray_slip_on",
+      "label": "Support tray + slip monitoring",
+      "carry_mode": "body_centered",
+      "slip_monitoring_enabled": true,
+      "attempted_trials": 2,
+      "successful_trials": 0,
+      "transport_success_rate": 0.0,
+      "transport_success_wilson_95": [
+        0.0,
+        0.6576197760453506
+      ],
+      "grasp_success_rate": 1.0,
+      "payload_retention_rate": 0.0,
+      "place_success_rate": 0.0,
+      "outcome_counts": {
+        "payload_lost": 2
+      },
+      "mean_place_horizontal_error_m": null,
+      "mean_trial_runtime_s": 91.43695046100765,
+      "source": "B_support_tray_slip_on/batch_summary.json"
+    },
+    {
+      "condition": "C_support_tray_slip_off",
+      "label": "Support tray, slip monitoring disabled",
+      "carry_mode": "body_centered",
+      "slip_monitoring_enabled": false,
+      "attempted_trials": 2,
+      "successful_trials": 0,
+      "transport_success_rate": 0.0,
+      "transport_success_wilson_95": [
+        0.0,
+        0.6576197760453506
+      ],
+      "grasp_success_rate": 1.0,
+      "payload_retention_rate": 0.0,
+      "place_success_rate": 0.0,
+      "outcome_counts": {
+        "payload_lost": 2
+      },
+      "mean_place_horizontal_error_m": null,
+      "mean_trial_runtime_s": 84.96037508547306,
+      "source": "C_support_tray_slip_off/batch_summary.json"
+    }
+  ],
+  "disclosure": "All conditions use the same object profile, seeds, navigation steps, transport steps, simulator, and Radeon Cloud environment."
+}

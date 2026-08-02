@@ -13,17 +13,13 @@ Last updated: 2026-08-02
 - [x] Raw contact, slip, placement, RGB, depth, video, and JSON artifacts.
 - [x] Final physical video-on/off ROCm telemetry benchmark, including source
   data committed under `results/final_rocm_benchmark_20260802/`.
-- [x] Baseline tests passed on Radeon Cloud (30 tests in the available shard).
-
-## In progress
-
-- [ ] Three-condition ablation: gripper-only, support tray + slip monitoring,
-  and support tray with slip monitoring disabled. Each condition uses two
-  matched seeds and the same heavy package profile.
+- [x] Baseline tests passed on Radeon Cloud (31 tests in the available shard).
+- [x] Three-condition, matched-seed heavy-package ablation, including six raw
+  trials and the retained negative support-unloading result.
+- [x] Technical report PDF and editable SVG architecture figure.
 
 ## Required before official final PR
 
-- [ ] Convert the technical report to final PDF and add an architecture figure.
 - [ ] Record/edit a 3–5 minute English demonstration video: cloud launch,
   local Qwen/dashboard, live RGB/depth, physical run, ROCm telemetry, and an
   honest failure/limitation segment.
@@ -46,5 +42,5 @@ Last updated: 2026-08-02
 
 The project is ready to open a **draft** official PR now, because the source,
 reproduction instructions, technical report, and real evidence are present.
-It is ready to mark the PR final after the ablation table, final PDF, and
-3–5 minute video are linked and verified.
+It is ready to mark the PR final after the 3–5 minute video is linked and
+verified. The matched ablation and technical-report PDF are complete.
