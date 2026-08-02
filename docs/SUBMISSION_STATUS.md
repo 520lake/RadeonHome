@@ -7,13 +7,14 @@ Last updated: 2026-08-02
 - [x] Dedicated RadeonHome repository and English submission entry points.
 - [x] Genesis mobile Franka room navigation, physical grasp, transport, and
   placement pipeline.
-- [x] Local Qwen3-4B running on Radeon Cloud; it is restricted to
-  non-executable task interpretation.
+- [x] Local Qwen3-4B running on Radeon Cloud; its constrained semantic JSON
+  plan is allow-list validated before deterministic planning and execution.
 - [x] Dashboard with live Genesis RGB/depth previews and result-linked MP4.
 - [x] Raw contact, slip, placement, RGB, depth, video, and JSON artifacts.
 - [x] Final physical video-on/off ROCm telemetry benchmark, including source
   data committed under `results/final_rocm_benchmark_20260802/`.
-- [x] Baseline tests passed on Radeon Cloud (31 tests in the available shard).
+- [x] Full local regression suite passed (46 tests), including accepted and
+  rejected Qwen-plan cases and the physical-run integration boundary.
 - [x] Three-condition, matched-seed heavy-package ablation, including six raw
   trials and the retained negative support-unloading result.
 - [x] Technical report PDF and editable SVG architecture figure.

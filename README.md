@@ -148,8 +148,12 @@ deterministic, failure-aware physical controller rather than a learned policy.
 Genesis generates the evaluation scenes, seeded initial poses, package
 geometry, mass, friction, RGB, metric depth, contacts, and outcome data.
 
-The local `Qwen/Qwen3-4B` model is used only for natural-language explanation.
-Its output is validated before a deterministic task object is created.
+The local `Qwen/Qwen3-4B` model converts free-form household requests into a
+small semantic task-plan JSON object. Every model-selected action, object,
+target, and safety constraint is checked against an explicit allow-list before
+the deterministic planner or physical controller can use it. Qwen never emits
+coordinates, joint commands, or motor commands; rejected output falls back to
+the deterministic parser and is retained for audit.
 
 ## Verified environment and dependencies
 
@@ -303,7 +307,9 @@ ssh -N -L 8080:127.0.0.1:8080 \
 
 Open `http://127.0.0.1:8080`. The dashboard can preview the validated route,
 start one physical experiment at a time, display live Genesis RGB/depth, and
-link the resulting MP4 and JSON.
+link the resulting MP4 and JSON. Both preview and physical execution validate
+the Qwen semantic plan server-side; the run record exposes the model name,
+accepted mapping, validation source, and safety boundary.
 
 ## Reproduce evaluation and tests
 
