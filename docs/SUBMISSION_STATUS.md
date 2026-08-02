@@ -26,8 +26,9 @@ Last updated: 2026-08-02
   honest failure/limitation segment.
 - [x] Add final video and PDF links to this repository (avoid committing large
   editable source footage if GitHub limits are exceeded).
-- [ ] Create the English official PR in the AMD contest fork with title:
-  `Track 3, lake, RadeonHome`.
+- [x] Created the English official contest PR
+  [#64](https://github.com/AMD-DEV-CONTEST/Radeon-hackathon-2026-07/pull/64)
+  with title `Track 3, lake, RadeonHome`.
 
 ## Valuable improvements if time permits
 
@@ -41,9 +42,6 @@ Last updated: 2026-08-02
 
 ## Submission decision rule
 
-The project is ready to open a **draft** official PR now, because the source,
-reproduction instructions, technical report, and real evidence are present.
-The repository release package is complete: source, reproduction README,
-structured evidence, matched ablation, technical-report PDF, and the verified
-4:17 demo video are linked. The remaining external action is to create or mark
-ready the official AMD contest PR.
+The official submission PR is open and non-draft. The repository release
+package includes source, reproduction README, structured evidence, matched
+ablation, technical-report PDF, and the verified 4:17 demo video.
