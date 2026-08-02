@@ -9,6 +9,7 @@ from radeon_home.mjcf_mobile_pipeline import (
     delivery_pose_with_payload_heading,
     docking_pose,
     prepare_planar_franka_mjcf,
+    unload_instability_reasons,
 )
 
 
@@ -79,6 +80,30 @@ def test_slip_detector_reset_clears_trigger_streak() -> None:
     assert detector.observe([0.0, 0.0, -0.13]) is None
     detector.reset_observation([0.0, 0.0, -0.10])
     assert detector.observe([0.0, 0.0, -0.13]) is None
+
+
+def test_unload_instability_reports_independent_pre_loss_signals() -> None:
+    assert unload_instability_reasons(
+        bilateral_contact=False,
+        relative_drift_m=0.013,
+        hand_payload_distance_m=0.17,
+        drift_threshold_m=0.012,
+        preloss_distance_m=0.165,
+    ) == [
+        "bilateral_finger_contact_lost",
+        "hand_relative_payload_drift",
+        "preloss_distance_threshold",
+    ]
+    assert (
+        unload_instability_reasons(
+            bilateral_contact=True,
+            relative_drift_m=0.003,
+            hand_payload_distance_m=0.12,
+            drift_threshold_m=0.012,
+            preloss_distance_m=0.165,
+        )
+        == []
+    )
 
 
 def test_prepare_planar_mjcf_preserves_finger_pads(tmp_path: Path) -> None:

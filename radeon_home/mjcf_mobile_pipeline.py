@@ -13,6 +13,7 @@ import argparse
 from dataclasses import dataclass, replace
 import json
 import math
+import os
 from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
@@ -155,6 +156,25 @@ class SlipDetector:
     def reset_observation(self, relative_xyz) -> None:
         self.previous_relative_xyz = tuple(float(value) for value in relative_xyz)
         self.consecutive_count = 0
+
+
+def unload_instability_reasons(
+    *,
+    bilateral_contact: bool,
+    relative_drift_m: float,
+    hand_payload_distance_m: float,
+    drift_threshold_m: float,
+    preloss_distance_m: float,
+) -> list[str]:
+    """Return the independently measured reasons to stop tray unloading."""
+    reasons = []
+    if not bilateral_contact:
+        reasons.append("bilateral_finger_contact_lost")
+    if relative_drift_m >= drift_threshold_m:
+        reasons.append("hand_relative_payload_drift")
+    if hand_payload_distance_m >= preloss_distance_m:
+        reasons.append("preloss_distance_threshold")
+    return reasons
 
 
 def docking_pose(zone: str) -> PlanarPose:
@@ -345,24 +365,86 @@ class RunRecorder:
         self.steps = 0
         self.frames: list[np.ndarray] = []
         self.key_frames: list[str] = []
+        self.depth_key_frames: list[str] = []
+        self.latest_event = "initializing"
+        self.preview_updates = 0
+
+    def _write_live_status(self) -> None:
+        """Atomically publish the latest real simulator state to the dashboard."""
+        payload = {
+            "control_steps": self.steps,
+            "camera_mode": self.mode,
+            "latest_event": self.latest_event,
+            "preview_updates": self.preview_updates,
+        }
+        temporary = self.output_dir / "live_status.tmp.json"
+        temporary.write_text(json.dumps(payload), encoding="utf-8")
+        os.replace(temporary, self.output_dir / "live_status.json")
+
+    def _write_latest_rgb(self, frame: np.ndarray) -> None:
+        import imageio.v2 as imageio
+
+        temporary = self.output_dir / "live_rgb.tmp.jpg"
+        imageio.imwrite(temporary, frame, quality=85)
+        os.replace(temporary, self.output_dir / "live_rgb.jpg")
+
+    def _write_latest_depth(self) -> None:
+        import imageio.v2 as imageio
+
+        _, depth, _, _ = self.cameras[self.mode].render(rgb=False, depth=True)
+        depth_array = np.asarray(depth, dtype=np.float32)
+        finite = depth_array[np.isfinite(depth_array)]
+        if finite.size:
+            low, high = np.percentile(finite, (2, 98))
+            depth_view = np.clip((depth_array - low) / max(float(high - low), 1e-6), 0.0, 1.0)
+        else:
+            depth_view = np.zeros_like(depth_array)
+        temporary = self.output_dir / "live_depth.tmp.png"
+        imageio.imwrite(temporary, (depth_view * 255).astype(np.uint8))
+        os.replace(temporary, self.output_dir / "live_depth.png")
 
     def on_step(self) -> None:
         self.steps += 1
         if self.enabled and self.steps % self.stride == 0:
-            self.frames.append(self.cameras[self.mode].render(rgb=True)[0])
+            frame = self.cameras[self.mode].render(rgb=True)[0]
+            self.frames.append(frame)
+            self.preview_updates += 1
+            self._write_latest_rgb(frame)
+            if self.preview_updates % 5 == 0:
+                self._write_latest_depth()
+            self._write_live_status()
 
     def capture(self, tag: str, *, mode: str | None = None) -> None:
         if mode is not None:
             self.mode = mode
+        self.latest_event = tag
         if not self.enabled:
             return
-        frame = self.cameras[self.mode].render(rgb=True)[0]
+        frame, depth, _, _ = self.cameras[self.mode].render(rgb=True, depth=True)
         filename = f"{len(self.key_frames):02d}_{tag}.png"
         import imageio.v2 as imageio
 
         imageio.imwrite(self.output_dir / filename, frame)
         self.key_frames.append(filename)
+        # Keep metric depth for reproducibility and an 8-bit visualization for
+        # the dashboard. The visualization never replaces the raw .npy array.
+        depth_raw_name = f"{len(self.depth_key_frames):02d}_{tag}_depth.npy"
+        depth_png_name = f"{len(self.depth_key_frames):02d}_{tag}_depth.png"
+        depth_array = np.asarray(depth, dtype=np.float32)
+        np.save(self.output_dir / depth_raw_name, depth_array)
+        finite = depth_array[np.isfinite(depth_array)]
+        if finite.size:
+            low, high = np.percentile(finite, (2, 98))
+            scale = max(float(high - low), 1e-6)
+            depth_view = np.clip((depth_array - low) / scale, 0.0, 1.0)
+        else:
+            depth_view = np.zeros_like(depth_array)
+        imageio.imwrite(self.output_dir / depth_png_name, (depth_view * 255).astype(np.uint8))
+        self.depth_key_frames.append(depth_png_name)
         self.frames.extend([frame] * 4)
+        self._write_latest_rgb(frame)
+        self._write_latest_depth()
+        self._write_live_status()
 
 
 class PlanarFrankaController:
@@ -548,6 +630,7 @@ class PlanarFrankaController:
         grasp_quat=None,
         max_recenters: int = 2,
         slip_drift_threshold_m: float = 0.025,
+        slip_monitoring: bool = True,
     ) -> tuple[bool, list[dict]]:
         current = self.measured_base_pose()
         checkpoints = []
@@ -556,10 +639,11 @@ class PlanarFrankaController:
         desired_relative = None
         if payload is not None:
             desired_relative = _entity_pos(payload) - _entity_pos(self.hand)
-            slip_detector = SlipDetector(
-                tuple(desired_relative.tolist()),
-                drift_threshold_m=slip_drift_threshold_m,
-            )
+            if slip_monitoring:
+                slip_detector = SlipDetector(
+                    tuple(desired_relative.tolist()),
+                    drift_threshold_m=slip_drift_threshold_m,
+                )
         for segment_index, cell in enumerate(cells[1:], start=1):
             next_xy = grid.cell_to_world(cell)
             segment_yaw = (
@@ -854,6 +938,297 @@ class PlanarFrankaController:
             "control_steps": steps + 20,
         }
 
+    def retract_tray_checked(
+        self,
+        payload,
+        grasp_quat: np.ndarray,
+        stable_relative: np.ndarray,
+        *,
+        step_extension_m: float,
+        drift_threshold_m: float,
+        preloss_distance_m: float,
+        max_regrips: int,
+    ) -> dict:
+        """Transfer payload weight to the gripper while withdrawing support."""
+        start_extension = float(
+            self.robot.get_dofs_position([self.tray_index])
+            .detach()
+            .cpu()
+            .numpy()
+            .reshape(-1)[0]
+        )
+        increments = max(
+            1, int(math.ceil(start_extension / step_extension_m))
+        )
+        checkpoints = []
+        regrips = 0
+        failure_reasons: list[str] = []
+
+        for index in range(1, increments + 1):
+            target_extension = max(
+                0.0, start_extension - index * step_extension_m
+            )
+            measured_start = float(
+                self.robot.get_dofs_position([self.tray_index])
+                .detach()
+                .cpu()
+                .numpy()
+                .reshape(-1)[0]
+            )
+            for target in np.linspace(measured_start, target_extension, 12):
+                self.tray_target = float(target)
+                self.step()
+            self.hold(4)
+            relative = _entity_pos(payload) - _entity_pos(self.hand)
+            distance = float(np.linalg.norm(relative))
+            drift = float(np.linalg.norm(relative - stable_relative))
+            contacts = _finger_contact_summary(self.robot, payload)
+            reasons = unload_instability_reasons(
+                bilateral_contact=contacts["bilateral_finger_contact"],
+                relative_drift_m=drift,
+                hand_payload_distance_m=distance,
+                drift_threshold_m=drift_threshold_m,
+                preloss_distance_m=preloss_distance_m,
+            )
+            recovery = None
+            if reasons and regrips < max_regrips and distance < 0.18:
+                recovery = self.recenter_payload(
+                    payload, stable_relative, grasp_quat
+                )
+                regrips += 1
+                relative = _entity_pos(payload) - _entity_pos(self.hand)
+                distance = float(np.linalg.norm(relative))
+                contacts = _finger_contact_summary(self.robot, payload)
+                # A stationary regrip intentionally accepts the new relative
+                # pose as its reference. It must restore bilateral contact and
+                # remain below the pre-loss distance; it need not undo drift
+                # that already happened.
+                reasons = unload_instability_reasons(
+                    bilateral_contact=contacts["bilateral_finger_contact"],
+                    relative_drift_m=0.0,
+                    hand_payload_distance_m=distance,
+                    drift_threshold_m=drift_threshold_m,
+                    preloss_distance_m=preloss_distance_m,
+                )
+                recovery["post_regrip_contacts"] = contacts
+                recovery["post_regrip_instability_reasons"] = reasons
+                recovery["success"] = bool(
+                    recovery["success"] and not reasons and distance < 0.18
+                )
+                if recovery["success"]:
+                    stable_relative = relative.copy()
+
+            checkpoints.append(
+                {
+                    "increment": index,
+                    "commanded_extension_m": target_extension,
+                    "measured_extension_m": float(
+                        self.robot.get_dofs_position([self.tray_index])
+                        .detach()
+                        .cpu()
+                        .numpy()
+                        .reshape(-1)[0]
+                    ),
+                    "hand_payload_relative_xyz": relative.tolist(),
+                    "hand_payload_distance_m": distance,
+                    "relative_drift_m": float(
+                        np.linalg.norm(relative - stable_relative)
+                    ),
+                    "finger_contacts": contacts,
+                    "instability_reasons": reasons,
+                    "recovery": recovery,
+                }
+            )
+            if reasons or distance >= 0.18:
+                failure_reasons = reasons or [
+                    "payload_loss_distance_threshold"
+                ]
+                break
+
+        return {
+            "strategy": "incremental_contact_verified_tray_retraction",
+            "start_extension_m": start_extension,
+            "step_extension_m": step_extension_m,
+            "regrip_count": regrips,
+            "completed_increments": len(checkpoints),
+            "checkpoints": checkpoints,
+            "final_extension_m": checkpoints[-1]["measured_extension_m"],
+            "stable_relative_xyz": stable_relative.tolist(),
+            "failure_reasons": failure_reasons,
+            "success": not failure_reasons
+            and checkpoints[-1]["measured_extension_m"] <= 0.01,
+        }
+
+    def incremental_unload(
+        self,
+        payload,
+        grasp_quat: np.ndarray,
+        *,
+        total_height_m: float = 0.04,
+        step_height_m: float = 0.005,
+        drift_threshold_m: float = 0.004,
+        preloss_distance_m: float = 0.150,
+        max_regrips: int = 8,
+        tray_step_extension_m: float = 0.02,
+    ) -> dict:
+        """Lift from the tray in checked increments and regrip before loss."""
+        start_hand = _entity_pos(self.hand)
+        stable_relative = _entity_pos(payload) - start_hand
+        checkpoints = []
+        regrips = 0
+        tray_retraction = None
+        increments = max(1, int(math.ceil(total_height_m / step_height_m)))
+        success = True
+        failure_reasons: list[str] = []
+
+        # Establish the strongest measured two-finger hold before asking the
+        # gripper to break payload/tray static contact.
+        initial_regrip = self.recenter_payload(
+            payload, stable_relative, grasp_quat
+        )
+        regrips += 1
+        stable_relative = _entity_pos(payload) - _entity_pos(self.hand)
+        initial_contacts = _finger_contact_summary(self.robot, payload)
+        initial_distance = float(np.linalg.norm(stable_relative))
+        initial_reasons = unload_instability_reasons(
+            bilateral_contact=initial_contacts["bilateral_finger_contact"],
+            relative_drift_m=0.0,
+            hand_payload_distance_m=initial_distance,
+            drift_threshold_m=drift_threshold_m,
+            preloss_distance_m=preloss_distance_m,
+        )
+        initial_regrip["post_regrip_contacts"] = initial_contacts
+        initial_regrip["post_regrip_instability_reasons"] = initial_reasons
+        initial_regrip["success"] = bool(
+            initial_regrip["success"] and not initial_reasons
+        )
+        if not initial_regrip["success"]:
+            return {
+                "strategy": "incremental_contact_verified_tray_unload",
+                "commanded_total_height_m": total_height_m,
+                "step_height_m": step_height_m,
+                "drift_threshold_m": drift_threshold_m,
+                "preloss_distance_m": preloss_distance_m,
+                "max_regrips": max_regrips,
+                "initial_regrip": initial_regrip,
+                "regrip_count": regrips,
+                "completed_increments": 0,
+                "checkpoints": [],
+                "hand_payload_distance_m": initial_distance,
+                "failure_reasons": initial_reasons
+                or ["initial_unload_regrip_failed"],
+                "success": False,
+            }
+
+        for index in range(1, increments + 1):
+            commanded_height = min(total_height_m, index * step_height_m)
+            target = start_hand + np.array([0.0, 0.0, commanded_height])
+            motion = self.move_hand(
+                target,
+                grasp_quat,
+                minimum_steps=35,
+                max_joint_delta=0.001,
+            )
+            self.hold(8)
+            relative = _entity_pos(payload) - _entity_pos(self.hand)
+            distance = float(np.linalg.norm(relative))
+            drift = float(np.linalg.norm(relative - stable_relative))
+            contacts = _finger_contact_summary(self.robot, payload)
+            reasons = unload_instability_reasons(
+                bilateral_contact=contacts["bilateral_finger_contact"],
+                relative_drift_m=drift,
+                hand_payload_distance_m=distance,
+                drift_threshold_m=drift_threshold_m,
+                preloss_distance_m=preloss_distance_m,
+            )
+            recovery = None
+
+            if reasons and regrips < max_regrips and distance < 0.18:
+                recovery = self.recenter_payload(
+                    payload, stable_relative, grasp_quat
+                )
+                regrips += 1
+                relative = _entity_pos(payload) - _entity_pos(self.hand)
+                distance = float(np.linalg.norm(relative))
+                drift = float(np.linalg.norm(relative - stable_relative))
+                contacts = _finger_contact_summary(self.robot, payload)
+                reasons = unload_instability_reasons(
+                    bilateral_contact=contacts["bilateral_finger_contact"],
+                    relative_drift_m=0.0,
+                    hand_payload_distance_m=distance,
+                    drift_threshold_m=drift_threshold_m,
+                    preloss_distance_m=preloss_distance_m,
+                )
+                recovery["post_regrip_contacts"] = contacts
+                recovery["post_regrip_instability_reasons"] = reasons
+                recovery["success"] = bool(
+                    recovery["success"] and not reasons and distance < 0.18
+                )
+                if recovery["success"]:
+                    stable_relative = relative.copy()
+
+            checkpoint = {
+                "increment": index,
+                "commanded_unload_height_m": commanded_height,
+                "motion": motion,
+                "hand_payload_relative_xyz": relative.tolist(),
+                "hand_payload_distance_m": distance,
+                "relative_drift_m": drift,
+                "finger_contacts": contacts,
+                "instability_reasons": reasons,
+                "recovery": recovery,
+            }
+            checkpoints.append(checkpoint)
+
+            if reasons or distance >= 0.18:
+                success = False
+                failure_reasons = reasons or ["payload_loss_distance_threshold"]
+                break
+
+            if index == 1:
+                tray_retraction = self.retract_tray_checked(
+                    payload,
+                    grasp_quat,
+                    stable_relative,
+                    step_extension_m=tray_step_extension_m,
+                    drift_threshold_m=drift_threshold_m,
+                    preloss_distance_m=preloss_distance_m,
+                    max_regrips=max(0, max_regrips - regrips),
+                )
+                regrips += tray_retraction["regrip_count"]
+                stable_relative = np.asarray(
+                    tray_retraction["stable_relative_xyz"], dtype=float
+                )
+                if not tray_retraction["success"]:
+                    success = False
+                    failure_reasons = [
+                        "tray_retraction_failed",
+                        *tray_retraction["failure_reasons"],
+                    ]
+                    break
+
+        return {
+            "strategy": "incremental_contact_verified_tray_unload",
+            "commanded_total_height_m": total_height_m,
+            "step_height_m": step_height_m,
+            "drift_threshold_m": drift_threshold_m,
+            "preloss_distance_m": preloss_distance_m,
+            "max_regrips": max_regrips,
+            "tray_step_extension_m": tray_step_extension_m,
+            "initial_regrip": initial_regrip,
+            "tray_retraction": tray_retraction,
+            "regrip_count": regrips,
+            "completed_increments": len(checkpoints),
+            "checkpoints": checkpoints,
+            "hand_payload_distance_m": (
+                checkpoints[-1]["hand_payload_distance_m"]
+                if checkpoints
+                else float(np.linalg.norm(stable_relative))
+            ),
+            "failure_reasons": failure_reasons,
+            "success": success,
+        }
+
 
 def _camera_pose(frame: PlanarPose, local_xyz: tuple[float, float, float]) -> tuple[float, float, float]:
     return tuple(frame.local_to_world(np.asarray(local_xyz, dtype=float)))
@@ -996,15 +1371,46 @@ def _build_scene(
     }
 
 
-def _contact_summary(robot, obj) -> dict:
+def _finger_contact_summary(robot, obj) -> dict:
     contacts = robot.get_contacts(with_entity=obj, exclude_self_contact=True)
     positions = contacts["position"].detach().cpu().numpy()
     forces = contacts["force_a"].detach().cpu().numpy()
+    link_a = contacts["link_a"].detach().cpu().numpy().reshape(-1)
+    link_b = contacts["link_b"].detach().cpu().numpy().reshape(-1)
+    link_names = {
+        int(link.idx): link.name
+        for entity in (robot, obj)
+        for link in entity.links
+    }
+    finger_ids = {
+        int(robot.get_link(name).idx): name
+        for name in ("left_finger", "right_finger")
+    }
+    contacted_fingers = sorted(
+        {
+            finger_ids[index]
+            for index in np.concatenate((link_a, link_b)).astype(int)
+            if index in finger_ids
+        }
+    )
     return {
         "contact_count": int(len(positions)),
         "contact_positions_xyz": positions.tolist(),
         "contact_force_norms_n": np.linalg.norm(forces, axis=-1).tolist(),
+        "contact_link_pairs": [
+            {
+                "link_a": link_names.get(int(a), f"global_link_{int(a)}"),
+                "link_b": link_names.get(int(b), f"global_link_{int(b)}"),
+            }
+            for a, b in zip(link_a, link_b)
+        ],
+        "contacted_fingers": contacted_fingers,
+        "bilateral_finger_contact": len(contacted_fingers) == 2,
     }
+
+
+def _contact_summary(robot, obj) -> dict:
+    return _finger_contact_summary(robot, obj)
 
 
 def _inside_bowl(payload, bowl, tolerance: float = 0.07) -> tuple[bool, dict]:
@@ -1216,6 +1622,7 @@ def run(args: argparse.Namespace) -> dict:
             grasp_quat=grasp_quat,
             max_recenters=args.max_recenters,
             slip_drift_threshold_m=args.slip_drift_threshold_m,
+            slip_monitoring=not args.disable_slip_monitoring,
         )
         measured_delivery = controller.measured_base_pose()
         delivery_error = float(
@@ -1243,28 +1650,17 @@ def run(args: argparse.Namespace) -> dict:
         bowl_pos = _entity_pos(bowl)
         bowl_aabb = _entity_aabb(bowl)
         if carry_mode == "body_centered":
-            unload_start = _entity_pos(controller.hand)
-            unload_target = unload_start + np.array([0.0, 0.0, 0.10])
-            phase_metrics["unload_from_support"] = controller.move_hand(
-                unload_target,
+            phase_metrics["unload_from_support"] = controller.incremental_unload(
+                payload,
                 grasp_quat,
-                minimum_steps=140,
-                max_joint_delta=0.002,
+                total_height_m=args.unload_height_m,
+                step_height_m=args.unload_step_m,
+                drift_threshold_m=args.unload_drift_threshold_m,
+                preloss_distance_m=args.unload_preloss_distance_m,
+                max_regrips=args.unload_max_regrips,
             )
-            controller.hold(20)
-            unload_distance = float(
-                np.linalg.norm(
-                    _entity_pos(payload) - _entity_pos(controller.hand)
-                )
-            )
-            phase_metrics["unload_from_support"][
-                "hand_payload_distance_m"
-            ] = unload_distance
-            if unload_distance > 0.18:
+            if not phase_metrics["unload_from_support"]["success"]:
                 payload_lost = True
-                phase_metrics["unload_from_support"]["success"] = False
-            else:
-                phase_metrics["unload_from_support"]["success"] = True
         if payload_lost:
             placement_metrics = {
                 "skipped": True,
@@ -1323,6 +1719,7 @@ def run(args: argparse.Namespace) -> dict:
                 "yaw_deg": object_profile.yaw_deg,
                 "grasp_z_offset_m": args.grasp_z_offset_m,
                 "carry_mode_requested": args.carry_mode,
+                "slip_monitoring_enabled": not args.disable_slip_monitoring,
             },
             "source_zone": task.source_zone,
             "target_zone": task.target_zone,
@@ -1375,6 +1772,8 @@ def run(args: argparse.Namespace) -> dict:
         "transport_success": bool(grasp_success and not payload_lost and place_success),
         "recorded_control_steps": recorder.steps,
         "recorded_video_frames": len(recorder.frames),
+        "recorded_rgb_key_frames": recorder.key_frames,
+        "recorded_depth_key_frames": recorder.depth_key_frames,
         "upstream": {
             "url": UPSTREAM_URL,
             "tested_commit": UPSTREAM_COMMIT,
@@ -1401,6 +1800,7 @@ def run(args: argparse.Namespace) -> dict:
         "provenance": "Rendered directly from one continuous Genesis simulation state",
         "synthetic_or_reconstructed": False,
         "key_frames": recorder.key_frames,
+        "depth_key_frames": recorder.depth_key_frames,
         "full_run_video": video_name if recorder.frames else None,
         "structured_result": result_name,
         "generated_robot_asset": str(planar_mjcf.relative_to(args.output_dir)),
@@ -1437,6 +1837,16 @@ def main() -> None:
     )
     parser.add_argument("--max-recenters", type=int, default=2)
     parser.add_argument("--slip-drift-threshold-m", type=float, default=0.025)
+    parser.add_argument(
+        "--disable-slip-monitoring",
+        action="store_true",
+        help="Ablation only: disable continuous transport slip monitoring.",
+    )
+    parser.add_argument("--unload-height-m", type=float, default=0.04)
+    parser.add_argument("--unload-step-m", type=float, default=0.005)
+    parser.add_argument("--unload-drift-threshold-m", type=float, default=0.004)
+    parser.add_argument("--unload-preloss-distance-m", type=float, default=0.150)
+    parser.add_argument("--unload-max-regrips", type=int, default=8)
     parser.add_argument("--video-stride", type=int, default=12)
     parser.add_argument(
         "--no-video",

@@ -153,6 +153,9 @@ def run_batch(
     target_zone: str | None,
     navigation_steps: int,
     transport_steps: int,
+    carry_mode: str,
+    slip_monitoring: bool,
+    record_video: bool,
     resume: bool,
 ) -> dict:
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -192,8 +195,13 @@ def run_batch(
             str(navigation_steps),
             "--transport-steps",
             str(transport_steps),
-            "--no-video",
+            "--carry-mode",
+            carry_mode,
         ]
+        if not record_video:
+            command.append("--no-video")
+        if not slip_monitoring:
+            command.append("--disable-slip-monitoring")
         if reference_root is not None:
             command.extend(["--reference-root", str(reference_root)])
         if source_zone is not None:
@@ -251,7 +259,9 @@ def run_batch(
             "target_zone": target_zone,
             "navigation_steps": navigation_steps,
             "transport_steps": transport_steps,
-            "video_recording": False,
+            "carry_mode": carry_mode,
+            "slip_monitoring": slip_monitoring,
+            "video_recording": record_video,
             "pipeline": "single_scene_planar_mjcf_physical_contact",
         }
         (output_dir / "batch_summary.json").write_text(
@@ -266,7 +276,9 @@ def run_batch(
         "target_zone": target_zone,
         "navigation_steps": navigation_steps,
         "transport_steps": transport_steps,
-        "video_recording": False,
+        "carry_mode": carry_mode,
+        "slip_monitoring": slip_monitoring,
+        "video_recording": record_video,
         "pipeline": "single_scene_planar_mjcf_physical_contact",
     }
     (output_dir / "batch_summary.json").write_text(
@@ -296,6 +308,21 @@ def main() -> None:
     parser.add_argument("--target-zone", choices=sorted(SEMANTIC_DOCKS))
     parser.add_argument("--navigation-steps", type=int, default=40)
     parser.add_argument("--transport-steps", type=int, default=300)
+    parser.add_argument(
+        "--carry-mode",
+        choices=("auto", "lifted", "body_centered"),
+        default="auto",
+    )
+    parser.add_argument(
+        "--disable-slip-monitoring",
+        action="store_true",
+        help="Ablation only: disable continuous transport slip monitoring.",
+    )
+    parser.add_argument(
+        "--record-video",
+        action="store_true",
+        help="Record each trial instead of using the faster metrics-only path.",
+    )
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     if args.count < 1:
@@ -314,6 +341,9 @@ def main() -> None:
         target_zone=args.target_zone,
         navigation_steps=args.navigation_steps,
         transport_steps=args.transport_steps,
+        carry_mode=args.carry_mode,
+        slip_monitoring=not args.disable_slip_monitoring,
+        record_video=args.record_video,
         resume=args.resume,
     )
 

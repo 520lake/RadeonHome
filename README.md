@@ -2,6 +2,30 @@
 
 **面向家庭桌面的语言引导、多步骤机械臂操作与失败恢复系统**
 
+## Competition highlights
+
+RadeonHome is a failure-aware, room-scale mobile-manipulation system running on
+one AMD Radeon GPU through ROCm and Genesis. From different seeded starting
+positions, a planar mobile base navigates to a household object, the official
+Franka fingertip collision model physically grasps it, and the robot transports
+it to the requested destination without teleporting, welding, latching, or
+programmatically attaching the payload.
+
+- Five controlled package profiles from 25 g to 200 g
+- 15/17 full physical-contact tasks completed (88.24%)
+- 65.66%-96.71% two-sided 95% Wilson confidence interval
+- 11.48 mm mean successful horizontal placement error
+- Continuous slip monitoring, stationary regrip, low body-centred carry, and a
+  retractable collision-based support tray
+- Raw successful and failed JSON, logs, videos, and generated MJCF assets
+
+The two retained failures both occur during tall-carton unloading after
+successful grasp and transport. This is a measured remaining limitation, not a
+hidden or discarded result. See the
+[final multi-object stability report](docs/final_multiobject_stability_20260731.md)
+and the
+[Track 3 competition strategy](docs/competition_strategy_20260731.md).
+
 RadeonHome 是 RadeonSort 的独立后续项目。它不再根据预设类别做固定分拣，
 而是把自然语言指令转换为带安全约束的操作计划，通过抓取候选 Policy 选择
 动作，并在抓空、滑落、障碍物或目标移动时重新规划。
@@ -126,6 +150,29 @@ trash bin。取物停靠误差为 `0.000068 m`，投放停靠误差为
 当前仓库已经接入 Genesis `gs.amdgpu`，完成语义任务生成、A* 路径规划、
 移动 Franka 双阶段路线执行、抓取、失败重试、携带、放置和实测误差记录。
 下一阶段将进行多随机种子批量评测与 Policy 对比。
+
+### 本地控制面板（新增）
+
+现在可通过一个不依赖云端 API 的本地 Web 控制面板演示完整叙事：输入中英文
+家庭任务，界面展示模拟 RGB-D 语义观测、室内语义地图、碰撞膨胀后的导航路线，
+以及“感知 → 导航 → 物理抓取校验 → 放置”的可审计状态序列。
+
+```bash
+python -m radeon_home.dashboard
+```
+
+在浏览器打开 `http://127.0.0.1:8080`。当前的感知层明确是
+`simulator_ground_truth_adapter`，用于先验证系统接口和演示流程；它不会伪称为
+已训练的 RGB-D 检测模型。下一步会将此接口替换为 Genesis 相机真实帧、深度图和
+执行结果，同时保留同一任务与事件格式。
+
+### 云端本地 Qwen（ROCm）
+
+云端部署使用 `Qwen/Qwen3-4B` 和本地 OpenAI 兼容接口，不使用 DashScope API 或
+API Key。云镜像的 vLLM 若遇到 CUDA-only FlashAttention 依赖，会自动使用 ROCm
+PyTorch 的 eager-attention 兼容服务。Qwen 只负责解释自然语言；它的输出不直接控制机器人，
+所有可执行任务仍必须经过 RadeonHome 的确定性任务模式、安全约束和路径规划验证。
+部署脚本见 `scripts/start_local_qwen_rocm.sh`。
 
 ## 架构
 
