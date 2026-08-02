@@ -1,0 +1,1083 @@
+{
+  "schema_version": 1,
+  "command": [
+    "/opt/venv/bin/python",
+    "-m",
+    "radeon_home.mjcf_mobile_pipeline",
+    "--reference-root",
+    "/persistent/projects/reference-franka",
+    "--output-dir",
+    "/persistent/projects/radeon-home/outputs/final-rocm-benchmark-20260802/no_video",
+    "--seed",
+    "20260707",
+    "--object-profile",
+    "parcel_small",
+    "--carry-mode",
+    "lifted",
+    "--navigation-steps",
+    "25",
+    "--transport-steps",
+    "80",
+    "--no-video"
+  ],
+  "returncode": 0,
+  "wall_time_s": 71.36487214965746,
+  "sample_interval_s": 0.5,
+  "summary": {
+    "sample_count": 113,
+    "gpu_use_percent": {
+      "mean": 49.32743362831859,
+      "peak": 95.0,
+      "minimum": 0.0
+    },
+    "vram_allocated_percent": {
+      "mean": 17.371681415929203,
+      "peak": 18.0,
+      "minimum": 16.0
+    },
+    "vram_used_bytes": {
+      "mean": 9186077161.345133,
+      "peak": 9292808192.0,
+      "minimum": 8603881472.0
+    },
+    "vram_total_bytes": 51522830336.0,
+    "power_watts": {
+      "mean": 29.761061946902654,
+      "peak": 45.0,
+      "minimum": 7.0
+    },
+    "memory_activity_percent": {
+      "mean": 0.02654867256637168,
+      "peak": 1.0,
+      "minimum": 0.0
+    }
+  },
+  "samples": [
+    {
+      "elapsed_s": 0.008149276953190565,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 16.0,
+      "vram_used_bytes": 8603881472.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 9.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 0.6981129217892885,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 16.0,
+      "vram_used_bytes": 8603881472.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 9.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 1.328221455682069,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 16.0,
+      "vram_used_bytes": 8603881472.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 9.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 1.9570027659647167,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 16.0,
+      "vram_used_bytes": 8603881472.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 9.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 2.585945655591786,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 16.0,
+      "vram_used_bytes": 8603881472.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 10.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 3.214166597928852,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 16.0,
+      "vram_used_bytes": 8603881472.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 10.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 3.843803084921092,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 16.0,
+      "vram_used_bytes": 8603934720.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 14.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 4.478537440765649,
+      "gpu_use_percent": 1.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 8922947584.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 11.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 5.1143151028081775,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 8922947584.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 8.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 5.741035291925073,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 8922947584.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 8.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 6.368866105563939,
+      "gpu_use_percent": 1.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 8925044736.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 10.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 7.003222363535315,
+      "gpu_use_percent": 1.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 8925044736.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 12.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 7.631667865905911,
+      "gpu_use_percent": 3.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 8959574016.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 15.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 8.260143706575036,
+      "gpu_use_percent": 2.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 8961196032.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 14.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 8.889183506835252,
+      "gpu_use_percent": 3.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 8961314816.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 11.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 9.516902631614357,
+      "gpu_use_percent": 1.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 8961347584.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 13.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 10.14572459179908,
+      "gpu_use_percent": 1.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9028509696.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 17.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 10.773083217907697,
+      "gpu_use_percent": 1.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9028653056.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 44.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 11.774820704944432,
+      "gpu_use_percent": 6.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9129574400.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 42.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 12.402902578935027,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9129660416.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 43.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 13.04046289389953,
+      "gpu_use_percent": 1.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9129766912.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 31.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 13.668432768899947,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9129766912.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 11.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 14.295917624607682,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9193574400.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 10.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 14.924260587897152,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9193574400.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 9.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 15.55318891769275,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9193574400.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 9.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 16.180601984728128,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9193574400.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 9.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 16.80896280799061,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9193574400.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 9.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 17.43747965991497,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9193574400.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 9.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 18.064815086778253,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9193574400.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 9.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 18.692740351893008,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9193574400.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 13.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 19.32043517800048,
+      "gpu_use_percent": 1.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9193926656.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 12.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 19.948031313717365,
+      "gpu_use_percent": 1.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9194000384.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 13.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 20.57516932161525,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9194000384.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 12.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 21.202246319968253,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9194000384.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 12.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 21.830286354757845,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9194000384.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 12.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 22.45826778979972,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9194000384.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 12.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 23.08621430490166,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9194000384.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 12.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 23.714329808950424,
+      "gpu_use_percent": 1.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9194139648.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 12.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 24.344466485548764,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9194172416.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 7.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 24.97387485485524,
+      "gpu_use_percent": 1.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9194278912.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 9.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 25.60280939657241,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9194278912.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 8.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 26.23078881157562,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9194278912.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 8.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 26.859197444748133,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9194278912.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 11.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 27.487824017647654,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9194278912.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 11.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 28.116488490719348,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9194278912.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 11.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 28.745027843862772,
+      "gpu_use_percent": 1.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9194405888.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 11.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 29.373278677929193,
+      "gpu_use_percent": 2.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9250512896.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 15.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 30.000754615757614,
+      "gpu_use_percent": 1.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9250570240.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 14.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 30.628621401730925,
+      "gpu_use_percent": 64.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9258954752.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 35.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 31.261117558926344,
+      "gpu_use_percent": 92.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9258954752.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 44.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 31.8872109525837,
+      "gpu_use_percent": 92.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9258954752.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 44.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 32.51277163764462,
+      "gpu_use_percent": 89.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9258954752.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 43.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 33.13890197081491,
+      "gpu_use_percent": 91.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9258954752.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 44.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 33.764969494659454,
+      "gpu_use_percent": 92.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9258954752.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 44.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 34.390456889756024,
+      "gpu_use_percent": 85.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9262415872.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 42.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 35.016460973769426,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9271709696.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 14.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 35.64497893769294,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9271709696.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 14.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 36.272882223594934,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9271709696.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 13.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 36.90225869463757,
+      "gpu_use_percent": 33.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9271808000.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 20.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 37.52793111978099,
+      "gpu_use_percent": 91.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9271808000.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 44.0,
+      "memory_activity_percent": 1.0
+    },
+    {
+      "elapsed_s": 38.15295198792592,
+      "gpu_use_percent": 92.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9271808000.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 44.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 38.77891372283921,
+      "gpu_use_percent": 92.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9271808000.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 44.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 39.40501200594008,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9271808000.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 40.03200119687244,
+      "gpu_use_percent": 95.0,
+      "vram_allocated_percent": 17.0,
+      "vram_used_bytes": 9271808000.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 40.657239883672446,
+      "gpu_use_percent": 67.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 35.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 41.28372803563252,
+      "gpu_use_percent": 95.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 41.90907647367567,
+      "gpu_use_percent": 95.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 1.0
+    },
+    {
+      "elapsed_s": 42.535104237962514,
+      "gpu_use_percent": 95.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 43.16161488974467,
+      "gpu_use_percent": 95.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 43.78918167762458,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 44.41586001962423,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 45.0433242386207,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 45.6694887727499,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 46.29588551586494,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 46.921517902985215,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 47.54755091667175,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 48.17444265866652,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 48.800466883927584,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 49.42632298870012,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 50.05267104273662,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 50.678707137703896,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 51.30449641356245,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 51.930404228623956,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 52.55656827380881,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 53.183030356653035,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 53.81493318872526,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 54.44048153562471,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 55.06727933883667,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 55.69736085785553,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 56.32323798397556,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 56.949970395769924,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 57.576058921869844,
+      "gpu_use_percent": 93.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 58.20218257699162,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 58.82747027464211,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 1.0
+    },
+    {
+      "elapsed_s": 59.45364051964134,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 60.07976951589808,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 60.70602611079812,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 61.33207292575389,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 61.957854852546006,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 62.58399647893384,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 63.210310803726315,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 63.83646135870367,
+      "gpu_use_percent": 95.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 64.46186700789258,
+      "gpu_use_percent": 95.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 65.08743785461411,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 65.7141751786694,
+      "gpu_use_percent": 95.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 66.3402701546438,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 66.9670896679163,
+      "gpu_use_percent": 94.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 67.5933436928317,
+      "gpu_use_percent": 93.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 68.22028598561883,
+      "gpu_use_percent": 92.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 68.8456910145469,
+      "gpu_use_percent": 92.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 69.47133898269385,
+      "gpu_use_percent": 92.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9292808192.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 45.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 70.09744027862325,
+      "gpu_use_percent": 53.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9290547200.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 31.0,
+      "memory_activity_percent": 0.0
+    },
+    {
+      "elapsed_s": 70.73607770493254,
+      "gpu_use_percent": 0.0,
+      "vram_allocated_percent": 18.0,
+      "vram_used_bytes": 9290547200.0,
+      "vram_total_bytes": 51522830336.0,
+      "power_watts": 9.0,
+      "memory_activity_percent": 0.0
+    }
+  ],
+  "sample_errors": [],
+  "command_log": "/persistent/projects/radeon-home/outputs/final-rocm-benchmark-20260802/no_video_telemetry.log",
+  "pipeline_result": {
+    "path": "/persistent/projects/radeon-home/outputs/final-rocm-benchmark-20260802/no_video/mobile_mjcf_pipeline_result.json",
+    "transport_success": true,
+    "recorded_control_steps": 3541,
+    "recorded_video_frames": 0,
+    "control_steps_per_wall_second": 49.618249053599634
+  }
+}

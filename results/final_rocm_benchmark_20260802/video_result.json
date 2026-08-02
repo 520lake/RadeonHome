@@ -1,0 +1,976 @@
+{
+  "backend": "gpu",
+  "seed": 20260707,
+  "pipeline": "single_scene_planar_mjcf_physical_contact",
+  "task": {
+    "semantic_object_id": "trash",
+    "physical_object": "parcel_small",
+    "physical_object_profile": {
+      "size_xyz_m": [
+        0.035,
+        0.035,
+        0.05
+      ],
+      "mass_kg": 0.025,
+      "density_kg_m3": 408.1632653061224,
+      "friction": 2.5,
+      "close_force_n": -12.0,
+      "yaw_deg": 0.0,
+      "grasp_z_offset_m": 0.0,
+      "carry_mode_requested": "lifted",
+      "slip_monitoring_enabled": true
+    },
+    "source_zone": "coffee_table",
+    "target_zone": "trash_bin",
+    "start_xy": [
+      -2.5,
+      1.75
+    ],
+    "planned_distance_m": 8.371320343559642
+  },
+  "coordinate_transforms": {
+    "pickup_T_room_from_mjcf": [
+      [
+        6.123233995736766e-17,
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        6.123233995736766e-17,
+        0.0,
+        1.75
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "delivery_T_room_from_mjcf": [
+      [
+        6.123233995736766e-17,
+        -1.0,
+        0.0,
+        2.0
+      ],
+      [
+        1.0,
+        6.123233995736766e-17,
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "pickup_local_object_xyz": [
+      0.34,
+      -0.08,
+      0.775
+    ],
+    "pickup_predicted_world_xyz": [
+      0.08000000000000003,
+      2.09,
+      0.775
+    ],
+    "pickup_actual_world_xyz": [
+      0.07999999076128006,
+      2.0899999141693115,
+      0.7745364308357239
+    ],
+    "transform_error_m": 0.00046356917231406226
+  },
+  "navigation": {
+    "pickup_target_pose": {
+      "x": 0.0,
+      "y": 1.75,
+      "yaw": 1.5707963267948966
+    },
+    "pickup_measured_pose": {
+      "x": -9.5367431640625e-07,
+      "y": 1.75,
+      "yaw": 1.570795432725225
+    },
+    "pickup_error_m": 9.5367431640625e-07,
+    "delivery_target_pose": {
+      "x": 2.0,
+      "y": -2.0,
+      "yaw": 1.5707963267948966
+    },
+    "delivery_measured_pose": {
+      "x": 1.9999995231628418,
+      "y": -1.9999983310699463,
+      "yaw": 1.570796446004172
+    },
+    "delivery_error_m": 1.7357134555054946e-06,
+    "base_joint_target": [
+      4.5,
+      -3.75,
+      1.5707963267948966
+    ],
+    "base_joint_measured": [
+      4.500003814697266,
+      -3.750001907348633,
+      1.5707954168319702
+    ]
+  },
+  "manipulation": {
+    "robot_asset": "official_franka_mjcf_with_generated_planar_root",
+    "close_contacts": {
+      "contact_count": 39,
+      "contact_positions_xyz": [
+        [
+          0.06218105927109718,
+          2.092085123062134,
+          0.7994913458824158
+        ],
+        [
+          0.06219348683953285,
+          2.08223295211792,
+          0.799465537071228
+        ],
+        [
+          0.06285940855741501,
+          2.0782673358917236,
+          0.7545763850212097
+        ],
+        [
+          0.06286163628101349,
+          2.095263957977295,
+          0.7544304132461548
+        ],
+        [
+          0.06291516870260239,
+          2.0784196853637695,
+          0.7715727686882019
+        ],
+        [
+          0.06291736662387848,
+          2.095412492752075,
+          0.7714234590530396
+        ],
+        [
+          0.06360942125320435,
+          2.0782675743103027,
+          0.7545772790908813
+        ],
+        [
+          0.06361021846532822,
+          2.0842621326446533,
+          0.7545299530029297
+        ],
+        [
+          0.06361084431409836,
+          2.0892670154571533,
+          0.7544807195663452
+        ],
+        [
+          0.06361165642738342,
+          2.095261573791504,
+          0.7544333934783936
+        ],
+        [
+          0.06362907588481903,
+          2.0783257484436035,
+          0.7605718374252319
+        ],
+        [
+          0.06362984329462051,
+          2.0843145847320557,
+          0.7605192065238953
+        ],
+        [
+          0.063642218708992,
+          2.078355312347412,
+          0.7645768523216248
+        ],
+        [
+          0.06364303082227707,
+          2.0843498706817627,
+          0.7645293474197388
+        ],
+        [
+          0.06366515904664993,
+          2.0784215927124023,
+          0.7715712189674377
+        ],
+        [
+          0.06366593390703201,
+          2.084411382675171,
+          0.7715187072753906
+        ],
+        [
+          0.06366658955812454,
+          2.089421272277832,
+          0.7714747786521912
+        ],
+        [
+          0.06366736441850662,
+          2.0954113006591797,
+          0.771422266960144
+        ],
+        [
+          0.09507904201745987,
+          2.0782721042633057,
+          0.7545158267021179
+        ],
+        [
+          0.09507981687784195,
+          2.084261178970337,
+          0.7544633150100708
+        ],
+        [
+          0.09508045762777328,
+          2.089271306991577,
+          0.7544193863868713
+        ],
+        [
+          0.09508123248815536,
+          2.0952603816986084,
+          0.7543667554855347
+        ],
+        [
+          0.09509865939617157,
+          2.078324317932129,
+          0.7605046629905701
+        ],
+        [
+          0.09509944915771484,
+          2.0843186378479004,
+          0.7604573965072632
+        ],
+        [
+          0.09510008245706558,
+          2.0893239974975586,
+          0.7604081034660339
+        ],
+        [
+          0.09510087966918945,
+          2.09531831741333,
+          0.760360836982727
+        ],
+        [
+          0.09511183947324753,
+          2.078359842300415,
+          0.7645154595375061
+        ],
+        [
+          0.09511261433362961,
+          2.084348440170288,
+          0.7644628882408142
+        ],
+        [
+          0.09511325508356094,
+          2.0893590450286865,
+          0.7644188404083252
+        ],
+        [
+          0.09511402994394302,
+          2.0953481197357178,
+          0.7643662095069885
+        ],
+        [
+          0.09513474255800247,
+          2.0784213542938232,
+          0.7715041041374207
+        ],
+        [
+          0.09513553977012634,
+          2.0844149589538574,
+          0.7714568376541138
+        ],
+        [
+          0.09513616561889648,
+          2.089421033859253,
+          0.7714074850082397
+        ],
+        [
+          0.09513697028160095,
+          2.095414638519287,
+          0.7713603377342224
+        ],
+        [
+          0.09582903236150742,
+          2.078270196914673,
+          0.7545146942138672
+        ],
+        [
+          0.09583123028278351,
+          2.0952625274658203,
+          0.7543653845787048
+        ],
+        [
+          0.09588475525379181,
+          2.0784192085266113,
+          0.7715070843696594
+        ],
+        [
+          0.09588697552680969,
+          2.095414876937866,
+          0.771361231803894
+        ],
+        [
+          0.0967952087521553,
+          2.092088222503662,
+          0.7992962598800659
+        ]
+      ],
+      "contact_force_norms_n": [
+        0.07023236900568008,
+        0.07152146846055984,
+        0.4905757009983063,
+        0.4974765181541443,
+        0.4829447865486145,
+        0.4898456633090973,
+        0.7979674339294434,
+        0.8004023432731628,
+        0.8024343252182007,
+        0.8048678636550903,
+        0.7952854633331299,
+        0.7977147698402405,
+        0.793493390083313,
+        0.7959288954734802,
+        0.7903656959533691,
+        0.7927957773208618,
+        0.7948325276374817,
+        0.7972626686096191,
+        0.6720592379570007,
+        0.6696212887763977,
+        0.6675780415534973,
+        0.6651387810707092,
+        0.6747421622276306,
+        0.6723001599311829,
+        0.6702614426612854,
+        0.6678206324577332,
+        0.6765297651290894,
+        0.6740919351577759,
+        0.6720489859580994,
+        0.6696121096611023,
+        0.6796597838401794,
+        0.6772174835205078,
+        0.6751795411109924,
+        0.6727383732795715,
+        0.364753782749176,
+        0.3578196167945862,
+        0.3723847568035126,
+        0.3654513955116272,
+        0.051804233342409134
+      ],
+      "contact_link_pairs": [
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "right_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        },
+        {
+          "link_a": "box_baselink",
+          "link_b": "left_finger"
+        }
+      ],
+      "contacted_fingers": [
+        "left_finger",
+        "right_finger"
+      ],
+      "bilateral_finger_contact": true
+    },
+    "initial_object_xyz": [
+      0.07999999076128006,
+      2.0899999141693115,
+      0.7745364308357239
+    ],
+    "lifted_object_xyz": [
+      0.07913196086883545,
+      2.0905165672302246,
+      0.9542496800422668
+    ],
+    "object_lift_m": 0.17971324920654297,
+    "hand_payload_distance_after_lift_m": 0.09234709292650223,
+    "hand_payload_distance_after_retract_m": 0.09241196513175964,
+    "hand_payload_distance_after_transport_m": 0.10733172297477722,
+    "transport_checkpoints": [
+      {
+        "segment": 1,
+        "base_xy": [
+          0.25,
+          1.5
+        ],
+        "payload_hand_distance_m": 0.09295777231454849,
+        "finger_qpos_m": [
+          0.01462960708886385,
+          0.014626801945269108
+        ]
+      },
+      {
+        "segment": 2,
+        "base_xy": [
+          0.5,
+          1.5
+        ],
+        "payload_hand_distance_m": 0.09351429343223572,
+        "finger_qpos_m": [
+          0.01466672495007515,
+          0.014663164503872395
+        ]
+      },
+      {
+        "segment": 3,
+        "base_xy": [
+          0.75,
+          1.25
+        ],
+        "payload_hand_distance_m": 0.09408395737409592,
+        "finger_qpos_m": [
+          0.01462890300899744,
+          0.014625211246311665
+        ]
+      },
+      {
+        "segment": 4,
+        "base_xy": [
+          1.0,
+          1.25
+        ],
+        "payload_hand_distance_m": 0.0946279838681221,
+        "finger_qpos_m": [
+          0.014653521589934826,
+          0.014650468714535236
+        ]
+      },
+      {
+        "segment": 5,
+        "base_xy": [
+          1.25,
+          1.25
+        ],
+        "payload_hand_distance_m": 0.09521422535181046,
+        "finger_qpos_m": [
+          0.014651339501142502,
+          0.014647266827523708
+        ]
+      },
+      {
+        "segment": 6,
+        "base_xy": [
+          1.5,
+          1.25
+        ],
+        "payload_hand_distance_m": 0.09578350931406021,
+        "finger_qpos_m": [
+          0.014629464596509933,
+          0.01462676003575325
+        ]
+      },
+      {
+        "segment": 7,
+        "base_xy": [
+          1.75,
+          1.25
+        ],
+        "payload_hand_distance_m": 0.09642079472541809,
+        "finger_qpos_m": [
+          0.014612165279686451,
+          0.014608338475227356
+        ]
+      },
+      {
+        "segment": 8,
+        "base_xy": [
+          2.0,
+          1.25
+        ],
+        "payload_hand_distance_m": 0.09703432768583298,
+        "finger_qpos_m": [
+          0.014536640606820583,
+          0.0145336939021945
+        ]
+      },
+      {
+        "segment": 9,
+        "base_xy": [
+          2.25,
+          1.0
+        ],
+        "payload_hand_distance_m": 0.09765885025262833,
+        "finger_qpos_m": [
+          0.01464380044490099,
+          0.014640328474342823
+        ]
+      },
+      {
+        "segment": 10,
+        "base_xy": [
+          2.5,
+          0.75
+        ],
+        "payload_hand_distance_m": 0.09831872582435608,
+        "finger_qpos_m": [
+          0.01461302861571312,
+          0.014609751291573048
+        ]
+      },
+      {
+        "segment": 11,
+        "base_xy": [
+          2.5,
+          0.5
+        ],
+        "payload_hand_distance_m": 0.09897653013467789,
+        "finger_qpos_m": [
+          0.014630007557570934,
+          0.01463064644485712
+        ]
+      },
+      {
+        "segment": 12,
+        "base_xy": [
+          2.5,
+          0.25
+        ],
+        "payload_hand_distance_m": 0.09960250556468964,
+        "finger_qpos_m": [
+          0.014662708155810833,
+          0.014662398025393486
+        ]
+      },
+      {
+        "segment": 13,
+        "base_xy": [
+          2.5,
+          0.0
+        ],
+        "payload_hand_distance_m": 0.10026220232248306,
+        "finger_qpos_m": [
+          0.014658806845545769,
+          0.01465782430022955
+        ]
+      },
+      {
+        "segment": 14,
+        "base_xy": [
+          2.5,
+          -0.25
+        ],
+        "payload_hand_distance_m": 0.10091828554868698,
+        "finger_qpos_m": [
+          0.014599846675992012,
+          0.014599219895899296
+        ]
+      },
+      {
+        "segment": 15,
+        "base_xy": [
+          2.25,
+          -0.5
+        ],
+        "payload_hand_distance_m": 0.10162077844142914,
+        "finger_qpos_m": [
+          0.014574400149285793,
+          0.014577559195458889
+        ]
+      },
+      {
+        "segment": 16,
+        "base_xy": [
+          2.25,
+          -0.75
+        ],
+        "payload_hand_distance_m": 0.10228988528251648,
+        "finger_qpos_m": [
+          0.014650506898760796,
+          0.014650740660727024
+        ]
+      },
+      {
+        "segment": 17,
+        "base_xy": [
+          2.25,
+          -1.0
+        ],
+        "payload_hand_distance_m": 0.1030384823679924,
+        "finger_qpos_m": [
+          0.014622499234974384,
+          0.014621892012655735
+        ]
+      },
+      {
+        "segment": 18,
+        "base_xy": [
+          2.25,
+          -1.25
+        ],
+        "payload_hand_distance_m": 0.10372155904769897,
+        "finger_qpos_m": [
+          0.014624678529798985,
+          0.014624820090830326
+        ]
+      },
+      {
+        "segment": 19,
+        "base_xy": [
+          2.25,
+          -1.5
+        ],
+        "payload_hand_distance_m": 0.10441464930772781,
+        "finger_qpos_m": [
+          0.014581361785531044,
+          0.014581597410142422
+        ]
+      },
+      {
+        "segment": 20,
+        "base_xy": [
+          2.25,
+          -1.75
+        ],
+        "payload_hand_distance_m": 0.10509707033634186,
+        "finger_qpos_m": [
+          0.014526238664984703,
+          0.014525706879794598
+        ]
+      },
+      {
+        "segment": 21,
+        "base_xy": [
+          2.0,
+          -2.0
+        ],
+        "payload_hand_distance_m": 0.10575798153877258,
+        "finger_qpos_m": [
+          0.014617718756198883,
+          0.014620826579630375
+        ]
+      },
+      {
+        "segment": "final_orientation",
+        "base_xy": [
+          2.0,
+          -2.0
+        ],
+        "payload_hand_distance_m": 0.10733172297477722
+      }
+    ],
+    "phase_metrics": {
+      "pregrasp": {
+        "commanded_hand_xyz": [
+          0.07999999076128006,
+          2.0899999141693115,
+          0.9545364379882812
+        ],
+        "measured_hand_xyz": [
+          0.07943132519721985,
+          2.089174509048462,
+          0.9531719088554382
+        ],
+        "hand_error_m": 0.0016931077698245645,
+        "control_steps": 210
+      },
+      "reach": {
+        "commanded_hand_xyz": [
+          0.07999999076128006,
+          2.0899999141693115,
+          0.8682864147424698
+        ],
+        "measured_hand_xyz": [
+          0.07961701601743698,
+          2.087989568710327,
+          0.8670878410339355
+        ],
+        "hand_error_m": 0.0023716528948542104,
+        "control_steps": 100
+      },
+      "lift": {
+        "commanded_hand_xyz": [
+          0.07999999076128006,
+          2.0899999141693115,
+          1.05
+        ],
+        "measured_hand_xyz": [
+          0.0794922411441803,
+          2.0881569385528564,
+          1.045886754989624
+        ],
+        "hand_error_m": 0.004535763806890319,
+        "control_steps": 199
+      },
+      "grip_width_hold": {
+        "finger_target_qpos_m": [
+          0.013831832446157932,
+          0.013831784948706627
+        ],
+        "preload_per_finger_m": 0.0,
+        "preload_control_steps": 1,
+        "mode": "post_lift_position_hold_after_force_close",
+        "kinematic_object_attachment": false
+      },
+      "carry_pose_hold": {
+        "commanded_hand_xyz": [
+          0.07946626096963882,
+          2.0879900455474854,
+          1.046561598777771
+        ],
+        "measured_hand_xyz": [
+          0.07945332676172256,
+          2.0879452228546143,
+          1.046757459640503
+        ],
+        "control_steps": 10,
+        "strategy": "retain_verified_lift_pose",
+        "carry_mode": "lifted"
+      },
+      "above_target": {
+        "commanded_hand_xyz": [
+          2.0987465381622314,
+          -1.504020094871521,
+          0.944635717868805
+        ],
+        "measured_hand_xyz": [
+          2.0981814861297607,
+          -1.5075905323028564,
+          0.9406250715255737
+        ],
+        "hand_error_m": 0.005399313969473768,
+        "control_steps": 201
+      },
+      "payload_aware_release_target": {
+        "payload_relative_to_hand_xyz": [
+          -0.0005872249603271484,
+          0.004450201988220215,
+          -0.1072378158569336
+        ],
+        "desired_payload_release_xyz": [
+          2.0981593132019043,
+          -1.4995698928833008,
+          0.8373979020118714
+        ],
+        "compensated_hand_target_xyz": [
+          2.0987465381622314,
+          -1.504020094871521,
+          0.944635717868805
+        ]
+      },
+      "retreat": {
+        "commanded_hand_xyz": [
+          2.0987465381622314,
+          -1.504020094871521,
+          1.1
+        ],
+        "measured_hand_xyz": [
+          2.0983026027679443,
+          -1.5055327415466309,
+          1.0931004285812378
+        ],
+        "hand_error_m": 0.007077376940690904,
+        "control_steps": 100
+      }
+    },
+    "placement_metrics": {
+      "horizontal_error_m": 0.015743179246783257,
+      "payload_bottom_z_m": 0.7561144232749939,
+      "bowl_rim_z_m": 0.8073996901512146,
+      "below_rim": true
+    }
+  },
+  "grasp_success": true,
+  "payload_lost_during_transport": false,
+  "place_success": true,
+  "transport_success": true,
+  "recorded_control_steps": 3541,
+  "recorded_video_frames": 331,
+  "recorded_rgb_key_frames": [
+    "00_start.png",
+    "01_pickup_dock.png",
+    "02_reach.png",
+    "03_grasp.png",
+    "04_physical_lift.png",
+    "05_verified_carry_pose.png",
+    "06_delivery_dock.png",
+    "07_above_target.png",
+    "08_released_and_settled.png"
+  ],
+  "recorded_depth_key_frames": [
+    "00_start_depth.png",
+    "01_pickup_dock_depth.png",
+    "02_reach_depth.png",
+    "03_grasp_depth.png",
+    "04_physical_lift_depth.png",
+    "05_verified_carry_pose_depth.png",
+    "06_delivery_dock_depth.png",
+    "07_above_target_depth.png",
+    "08_released_and_settled_depth.png"
+  ],
+  "upstream": {
+    "url": "https://github.com/wangxunx/franka_fruit_pick_demo",
+    "tested_commit": "64ae838",
+    "local_root": "/persistent/projects/reference-franka"
+  },
+  "limitations": [
+    "The planar base is position-controlled and navigation collision safety is enforced by the inflated A* grid.",
+    "The holonomic base preserves its verified grasp heading while loaded instead of rotating the payload at path corners.",
+    "The official Franka arm, finger pads, object contacts, payload retention, and release remain physically simulated."
+  ]
+}
