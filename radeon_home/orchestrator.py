@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 
 from .language import parse_instruction
-from .local_llm import plan_with_local_qwen
+from .local_llm import plan_with_local_qwen, validated_task_plan
 from .semantic_world import observe_room
 from .spatial_tasks import (
     OBJECT_ALLOWED_SOURCES,
@@ -52,7 +52,9 @@ def preview_task(
     """Create an auditable task trace and collision-aware navigation routes."""
 
     llm = plan_with_local_qwen(instruction) if use_local_llm else None
-    plan = parse_instruction(instruction) if llm is None else parse_instruction(instruction)
+    plan = parse_instruction(instruction) if llm is None else validated_task_plan(
+        instruction, llm["task_plan"]
+    )
     observation = observe_room()
     grid = build_room_grid()
     events = [

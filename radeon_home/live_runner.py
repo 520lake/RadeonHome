@@ -10,7 +10,7 @@ import sys
 from time import time
 from uuid import uuid4
 
-from .language import parse_instruction
+from .local_llm import plan_with_local_qwen, validated_task_plan
 from .models import ActionType
 from .spatial_tasks import build_room_grid, generate_task
 
@@ -27,16 +27,17 @@ PHYSICAL_SEED_BY_OBJECT = {
 }
 
 
-def physical_task_for_instruction(instruction: str) -> tuple[int, str]:
-    """Select an existing physical scene matching one executable UI request."""
+def physical_task_for_instruction(instruction: str) -> tuple[int, str, dict]:
+    """Use Qwen's validated semantic plan to select an executable scene."""
 
-    plan = parse_instruction(instruction)
+    language_backend = plan_with_local_qwen(instruction)
+    plan = validated_task_plan(instruction, language_backend["task_plan"])
     if len(plan.steps) != 1:
         raise ValueError("Run one physical pick-and-place instruction at a time.")
     step = plan.steps[0]
     if step.action is not ActionType.PICK_AND_PLACE or step.object_id not in PHYSICAL_SEED_BY_OBJECT:
         raise ValueError("Physical dashboard run currently supports trash or keys pick-and-place tasks.")
-    return PHYSICAL_SEED_BY_OBJECT[step.object_id], step.object_id
+    return PHYSICAL_SEED_BY_OBJECT[step.object_id], step.object_id, language_backend
 
 
 def start_physical_run(*, instruction: str, object_profile: str = "parcel_small") -> dict:
@@ -44,7 +45,7 @@ def start_physical_run(*, instruction: str, object_profile: str = "parcel_small"
 
     if not REFERENCE_ROOT.is_dir():
         raise RuntimeError(f"Genesis reference assets unavailable: {REFERENCE_ROOT}")
-    seed, semantic_object_id = physical_task_for_instruction(instruction)
+    seed, semantic_object_id, language_backend = physical_task_for_instruction(instruction)
     run_id = f"run-{int(time())}-{uuid4().hex[:8]}"
     output_dir = RUN_ROOT / run_id
     output_dir.mkdir(parents=True, exist_ok=False)
@@ -74,6 +75,7 @@ def start_physical_run(*, instruction: str, object_profile: str = "parcel_small"
         "command": command,
         "instruction": instruction,
         "semantic_object_id": semantic_object_id,
+        "language_backend": language_backend,
     }
     return describe_run(run_id)
 
@@ -100,6 +102,7 @@ def describe_run(run_id: str) -> dict:
             "started_at": state["started_at"],
             "instruction": state["instruction"],
             "semantic_object_id": state["semantic_object_id"],
+            "language_backend": state["language_backend"],
             "live_status": live_status,
             "live_rgb_url": (
                 f"/runs/{run_id}/live_rgb.jpg" if (output_dir / "live_rgb.jpg").is_file() else None
@@ -117,6 +120,7 @@ def describe_run(run_id: str) -> dict:
             "run_id": run_id,
             "status": "failed",
             "return_code": return_code,
+            "language_backend": state["language_backend"],
             "log_url": f"/runs/{run_id}/console.log",
         }
     result = json.loads(result_path.read_text(encoding="utf-8"))
@@ -131,6 +135,9 @@ def describe_run(run_id: str) -> dict:
     return {
         "run_id": run_id,
         "status": "completed",
+        "instruction": state["instruction"],
+        "semantic_object_id": state["semantic_object_id"],
+        "language_backend": state["language_backend"],
         "result": result,
         "artifacts": artifacts,
     }
