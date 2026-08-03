@@ -90,6 +90,6 @@ needs redesign. Pending work and current experiment status are tracked in
 
 ## 8. Team contribution
 
-**Wang Xunx** — project direction, system integration, cloud evaluation,
+**Wang Suhu (王苏湖)** — project direction, system integration, cloud evaluation,
 technical documentation, and submission. AI-assisted implementation work is
 reviewed and verified through the recorded cloud experiments and tests.
