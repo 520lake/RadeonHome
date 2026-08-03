@@ -6,7 +6,7 @@
 | --- | --- |
 | Competition | AMD AI DevMaster Hackathon 2026 |
 | Track | Track 3 - Physical AI Challenge |
-| Applicant | Wang Xunx |
+| Applicant | Wang Suhu (王苏湖) |
 | Application | RadeonHome |
 | Platform | Radeon Cloud, one AMD Radeon `gfx1100` GPU, ROCm/HIP 7.2 |
 | Scope | Genesis simulation; no real-robot or sim-to-real claim |
@@ -342,7 +342,7 @@ output/video/      Final 4:17 demonstration video
 
 ## Team contribution
 
-**Wang Xunx** - application direction, system integration, Radeon Cloud
+**Wang Suhu (王苏湖)** - application direction, system integration, Radeon Cloud
 experiments, evaluation, documentation, and submission. AI-assisted
 implementation was reviewed through committed tests and recorded experiments.
 
@@ -360,5 +360,5 @@ implementation was reviewed through committed tests and recorded experiments.
 The official pull-request title is:
 
 ```text
-Track 3, Wang Xunx, RadeonHome
+Track 3, Wang Suhu (王苏湖), RadeonHome
 ```
