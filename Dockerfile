@@ -29,7 +29,7 @@ FROM rocm/pytorch:latest
 
 LABEL org.opencontainers.image.title="RadeonHome"
 LABEL org.opencontainers.image.description="Language-guided, failure-aware household mobile manipulation on AMD Radeon GPUs"
-LABEL org.opencontainers.image.authors="Wang Xunx"
+LABEL org.opencontainers.image.authors="Wang Suhu (王苏湖)"
 LABEL org.opencontainers.image.licenses="Apache-2.0"
 LABEL org.opencontainers.image.source="https://github.com/520lake/RadeonHome"
 
