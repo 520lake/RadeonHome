@@ -141,6 +141,92 @@ planner, and physical controller remain the execution boundary.
 6. **Honest matched ablation.** Failed support-tray variants and wide
    confidence intervals are retained instead of being removed from results.
 
+## Imitation Learning Pipeline (Behavior Cloning)
+
+RadeonHome now includes an end-to-end imitation learning pipeline that
+trains a neural network to clone the expert controller's behaviour on
+AMD Radeon GPU.
+
+```text
+Genesis Expert Policy (deterministic)
+        │
+        ▼
+Dense Demonstrations (5 episodes, 28,581 steps)
+        │
+        ▼
+State→Action Dataset (15-D state, 12-D action)
+        │
+        ▼
+Behavior Cloning MLP (256→128→64→12, trained 14.6s on gfx1100)
+        │
+        ▼
+Offline Evaluation (MAE=0.0025, grip accuracy=99.9%)
+```
+
+### Pipeline results
+
+| Stage | Result | Details |
+|---|---|---|
+| Dense demonstration recording | 5/5 episodes | Subprocess-isolated, per-step state+action |
+| Dataset conversion | 28,581 steps | all_states.npy all_actions.npy |
+| BC training | 10k steps, 14.6s | Loss: 1.02→0.00019, AMD Radeon gfx1100 |
+| BC offline eval | MAE=0.0025 | Grip accuracy 99.9%, all 5 episodes |
+
+### Policy comparison
+
+| Policy | Type | Metric | Value |
+|---|---|---|---|
+| Heuristic Controller | Deterministic | Task success | 5/5 (100%) |
+| LearnedGraspPolicy | MLP ranker (GPU) | Spearman r vs heuristic | 0.9993 |
+| BC State Policy | MLP clone (GPU) | Action MAE vs expert | 0.0025 |
+| BC State Policy | MLP clone (GPU) | Grip accuracy | 99.9% |
+
+The BC policy was trained on the same AMD Radeon GPU as the simulator,
+using data collected from the deterministic expert controller.
+Training took 14.6 seconds on gfx1100 (ROCm/HIP 7.2).
+
+### Off-Distribution Robustness
+
+| Condition | Transport | Steps | Note |
+|---|---|---|---|
+| f=0.5× m=1× | ✅ Success | 6,137 | +19% vs baseline |
+| f=1.0× m=1× | ✅ Success | 5,137 | Baseline |
+| f=1.5× m=1× | ✅ Success | 5,537 | +8% |
+| f=2.0× m=1× | ✅ Success | 6,337 | +23% |
+| f=1.0× m=0.5× | ✅ Success | 4,439 | Light payload |
+| f=1.0× m=2.0× | ✅ Success | 4,034 | Heavy payload |
+
+**All 6 off-distribution conditions pass** (4× friction × 4× mass variation).
+
+### AMD GPU Benchmark
+
+| Metric | Value |
+|---|---|
+| Physics throughput | 1,393 steps/s |
+| Full loop | 1,144 steps/s |
+| BC training time | 14.6s (10k steps) |
+| Platform | gfx1100 48GB, Genesis 1.3.0 `gs.amdgpu` |
+
+### Multi-Task Support (5 household tasks)
+
+| Object | Target | Type |
+|---|---|---|
+| trash | trash_bin | pick_and_place |
+| keys | door_tray | pick_and_place |
+| medicine | bedside_table (near cup) | place_near |
+| cup | dining_table | pick_and_place |
+| book | bookshelf | pick_and_place |
+
+### Upstream Contributions
+
+| # | Link | Type |
+|---|---|---|
+| 1 | [Genesis PR #3186](https://github.com/Genesis-Embodied-AI/genesis-world/pull/3186) | PR — fix URDF EPS mass bug |
+| 2 | [LeRobot PR #4336](https://github.com/huggingface/lerobot/pull/4336) | PR — ROCm import guard fix |
+| 3 | [Genesis #3182](https://github.com/Genesis-Embodied-AI/genesis-world/issues/3182) | Issue — scikit-image/ROCm |
+| 4 | [Genesis #3185](https://github.com/Genesis-Embodied-AI/genesis-world/issues/3185) | Issue — URDF inertial mass |
+| 5 | [franka demo PR #2](https://github.com/wangxunx/franka_fruit_pick_demo/pull/2) | PR — Wilson CI batch runner |
+
 ## Dataset and evaluation inputs
 
 No proprietary training dataset is used. The final submitted controller is a
