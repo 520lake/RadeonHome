@@ -7,7 +7,8 @@ from .models import ActionType, SafetyConstraint, TaskPlan, TaskStep
 
 DEFAULT_INSTRUCTION = (
     "清理桌面，把垃圾扔掉，把钥匙放进托盘，"
-    "把药盒放在水杯旁边，不要碰倒水杯"
+    "把药盒放在水杯旁边不要碰倒水杯，"
+    "把水杯放到餐桌上，把书本放到书架上"
 )
 
 
@@ -60,6 +61,25 @@ def parse_instruction(instruction: str) -> TaskPlan:
                 object_id="medicine",
                 reference_id="cup",
                 constraints=constraints,
+            )
+        )
+
+    if any(word in normalized for word in ("水杯", "杯子", "cup")):
+        if not any(s.object_id == "cup" for s in steps):
+            steps.append(
+                TaskStep(
+                    action=ActionType.PICK_AND_PLACE,
+                    object_id="cup",
+                    target_id="dining_table",
+                )
+            )
+
+    if any(word in normalized for word in ("书本", "书", "book")):
+        steps.append(
+            TaskStep(
+                action=ActionType.PICK_AND_PLACE,
+                object_id="book",
+                target_id="bookshelf",
             )
         )
 

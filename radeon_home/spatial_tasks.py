@@ -33,6 +33,8 @@ SEMANTIC_DOCKS: dict[str, tuple[float, float]] = {
     "desk": (-2.00, 1.75),
     "coffee_table": (0.00, 1.75),
     "bedside_table": (2.00, 1.75),
+    "dining_table": (1.00, 1.75),
+    "bookshelf": (-1.00, 1.75),
     "door_tray": (-2.00, -2.00),
     "storage_bin": (0.00, -2.00),
     "trash_bin": (2.00, -2.00),
@@ -43,6 +45,8 @@ OBJECT_ALLOWED_SOURCES: dict[str, tuple[str, ...]] = {
     "keys": ("desk", "coffee_table", "bedside_table"),
     "toy": ("coffee_table", "door_tray"),
     "trash": ("desk", "coffee_table", "bedside_table"),
+    "cup": ("coffee_table", "desk"),
+    "book": ("desk", "coffee_table", "bedside_table"),
 }
 
 OBJECT_ALLOWED_TARGETS: dict[str, tuple[str, ...]] = {
@@ -50,6 +54,8 @@ OBJECT_ALLOWED_TARGETS: dict[str, tuple[str, ...]] = {
     "keys": ("door_tray",),
     "toy": ("storage_bin",),
     "trash": ("trash_bin",),
+    "cup": ("dining_table",),
+    "book": ("bookshelf",),
 }
 
 

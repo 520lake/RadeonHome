@@ -20,7 +20,10 @@ DEFAULT_ENDPOINT = "http://127.0.0.1:8000/v1/chat/completions"
 DEFAULT_MODEL = "Qwen/Qwen3-4B"
 
 
-_PICK_TARGETS = {"trash": "trash_bin", "keys": "tray"}
+_PICK_TARGETS = {
+    "trash": "trash_bin", "keys": "tray",
+    "cup": "dining_table", "book": "bookshelf",
+}
 
 
 def validated_task_plan(instruction: str, payload: dict) -> TaskPlan:
@@ -121,8 +124,8 @@ def plan_with_local_qwen(instruction: str, endpoint: str | None = None) -> dict:
             "disclosure": "Local Qwen is not running; deterministic validated parser used.",
         }
     prompt = """You are the semantic interpreter for a household robot. Return one JSON object only.
-Schema: {"explanation":"one short Chinese sentence","steps":[{"action":"pick_and_place|place_near","object_id":"trash|keys|medicine","target_id":"trash_bin|tray|null","reference_id":"cup|null","constraints":[]}]}
-Allowed tasks only: trash -> trash_bin using pick_and_place; keys -> tray using pick_and_place; medicine -> cup using place_near. If the user says not to touch the cup, add {"kind":"avoid_contact","object_id":"cup","minimum_clearance_m":0.10}. Never output coordinates, joint commands, code, or unsupported objects.
+Schema: {"explanation":"one short Chinese sentence","steps":[{"action":"pick_and_place|place_near","object_id":"trash|keys|medicine|cup|book","target_id":"trash_bin|tray|dining_table|bookshelf|null","reference_id":"cup|null","constraints":[]}]}
+Allowed tasks: trash->trash_bin pick_and_place; keys->tray pick_and_place; medicine->cup place_near; cup->dining_table pick_and_place; book->bookshelf pick_and_place. If user says not to touch the cup, add {"kind":"avoid_contact","object_id":"cup","minimum_clearance_m":0.10}. Never output coordinates, joint commands, or unsupported objects.
 User request: """ + instruction
     body = json.dumps({
         "model": os.getenv("RADEONHOME_LLM_MODEL", DEFAULT_MODEL),

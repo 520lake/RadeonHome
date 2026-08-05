@@ -41,8 +41,11 @@ def observe_room() -> dict:
         SemanticObject("keys", "keys", "desk", (-2.0, 2.39), 3.18, 0.98, True),
         SemanticObject("medicine", "medicine_box", "coffee_table", (0.0, 2.39), 2.46, 0.99, True),
         SemanticObject("cup", "cup", "coffee_table", (0.32, 2.39), 2.49, 0.97, True),
+        SemanticObject("book", "book", "desk", (-1.80, 2.39), 2.11, 0.98, True),
         SemanticObject("trash_bin", "container", "trash_bin", SEMANTIC_DOCKS["trash_bin"], 3.08, 1.0, False),
         SemanticObject("tray", "container", "door_tray", SEMANTIC_DOCKS["door_tray"], 3.67, 1.0, False),
+        SemanticObject("dining_table", "furniture", "dining_table", SEMANTIC_DOCKS["dining_table"], 2.56, 1.0, False),
+        SemanticObject("bookshelf", "furniture", "bookshelf", SEMANTIC_DOCKS["bookshelf"], 1.82, 1.0, False),
         SemanticObject("bedside_table", "furniture", "bedside_table", SEMANTIC_DOCKS["bedside_table"], 2.56, 1.0, False),
     )
     grid = build_room_grid()

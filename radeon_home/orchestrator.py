@@ -22,7 +22,10 @@ from .spatial_tasks import (
 )
 
 
-TARGET_ZONE_BY_ID = {"trash_bin": "trash_bin", "tray": "door_tray", "cup": "coffee_table"}
+TARGET_ZONE_BY_ID = {
+    "trash_bin": "trash_bin", "tray": "door_tray", "cup": "coffee_table",
+    "dining_table": "dining_table", "bookshelf": "bookshelf",
+}
 
 
 @dataclass(frozen=True)
