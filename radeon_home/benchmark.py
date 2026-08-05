@@ -78,7 +78,8 @@ def _measure_env_count(num_envs: int, steps: int = MEASURE_STEPS) -> BenchmarkPo
     """Run a scaling measurement for one environment count on AMD Radeon GPU."""
     import genesis as gs  # type: ignore[import-untyped]
 
-    gs.init(backend=gs.constants.gs_amdgpu)
+    # Genesis auto-detects AMD GPU — no backend parameter needed
+    gs.init()
     scene = gs.Scene(
         sim_options=gs.options.SimOptions(
             dt=0.01,
@@ -91,11 +92,14 @@ def _measure_env_count(num_envs: int, steps: int = MEASURE_STEPS) -> BenchmarkPo
         show_viewer=False,
     )
     scene.add_entity(gs.morphs.Plane())
+    # Use a simple box instead of MJCF (works without Franka asset paths)
     scene.add_entity(
-        gs.morphs.MJCF(file="franka_emika_panda/panda.xml"),
+        gs.morphs.Box(pos=(0, 0, 0.5), size=(0.3, 0.3, 0.3)),
         material=gs.materials.Rigid(),
     )
     scene.build()
+
+    gpu_name = torch.cuda.get_device_name(0) if HAS_TORCH and torch.cuda.is_available() else "unknown"
 
     # Warmup
     for _ in range(WARMUP_STEPS):
@@ -108,11 +112,10 @@ def _measure_env_count(num_envs: int, steps: int = MEASURE_STEPS) -> BenchmarkPo
     t1 = time.perf_counter()
     physics_sps = steps / max(t1 - t0, 1e-9)
 
-    # Full-loop measurement (step + dof query + control — no camera rendering)
+    # Full-loop measurement (step + dof query — no camera rendering)
     t0 = time.perf_counter()
     for _ in range(steps):
         scene.step()
-        # Simulate a minimal control cycle: read qpos, write qpos
         _ = scene.rigid_solver.dofs_state.position.to_numpy()
     t1 = time.perf_counter()
     full_sps = steps / max(t1 - t0, 1e-9)
