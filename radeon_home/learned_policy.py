@@ -54,10 +54,10 @@ class LearnedGraspPolicy:
     def load(self, path: str) -> None:
         ckpt = torch.load(path, map_location=self._device, weights_only=False)
         self._model.load_state_dict(ckpt["model_state_dict"])
-        self._x_mean = ckpt["x_mean"].to(self._device)
-        self._x_std = ckpt["x_std"].to(self._device)
-        self._y_mean = torch.tensor(ckpt["y_mean"], device=self._device)
-        self._y_std = torch.tensor(ckpt["y_std"], device=self._device)
+        self._x_mean = ckpt["x_mean"].detach().clone().to(self._device)
+        self._x_std = ckpt["x_std"].detach().clone().to(self._device)
+        self._y_mean = ckpt["y_mean"].detach().clone().to(self._device)
+        self._y_std = ckpt["y_std"].detach().clone().to(self._device)
         self._spearman_r = ckpt.get("spearman_r", 0.0)
         self._loaded = True
 
